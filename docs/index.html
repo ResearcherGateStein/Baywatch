@@ -4,373 +4,761 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BayWatch-EWS</title>
-<meta name="claude:search" content="A project website explaining a Google Earth Engine system that maps cyclone flooding and detects heatwaves on India's Bay of Bengal coast, and measures how accurate it is against satellite and weather-station data. Readers scroll through an illustrated coastline, a pipeline diagram, district flood charts, a heatwave time series with hover readouts and verification tables. Also a research portfolio page, project explainer or case study.">
+<meta name="claude:search" content="An interactive tour of a satellite flood and heatwave monitoring project for India's Bay of Bengal coast. Visitors tune a simulated radar flood detector, explore a map of 1,000 checked points from Cyclone Amphan with its track, slide between detection thresholds, test the official heatwave rule, and replay the 2024 heat season. A research portfolio site with an illustrated coastline, charts and live explanations.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
 <style>
-/* VOICE work: a research case study shown to professors, calm and exact
-   IDEA a coastal monitoring bulletin: the Bay's sea, its paddy and its heat as the page's colours
-   PICTURE an illustrated coast: radar satellite over flooded paddy, cyclone at sea, heat inland
-   COLOUR white ground, monsoon-sea teal leads, paddy green supports, heat red marks what matters, flood cyan for water
+/* VOICE work: a research case study for professors, calm and exact, but you get to touch every part
+   IDEA a coastal monitoring bulletin: the Bay's sea, paddy and heat as the colours, every claim backed by a control you can move
+   PICTURE an illustrated coast whose parts link to the tools: radar satellite, flooded paddy, cyclone at sea, heat inland
+   COLOUR white ground, monsoon-sea teal leads, paddy green supports, heat red marks heat; cyan / red-orange / violet for found, false alarm, missed
    TYPE Archivo 800 for titles, Archivo for text
-   LAYOUT title and key figures across the top, the coast scene full width beneath; phone stacks title, scene, figures */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a1c);--ink:light-dark(#0f2224,#e6f0ef);--mute:light-dark(#4b6163,#9fb5b4);--line:light-dark(#d8e3e2,#21393c);--panel:light-dark(#eef5f4,#11272a);--sea:light-dark(#0c6a72,#3aa9ae);--paddy:light-dark(#4b8a2c,#79b853);--heat:light-dark(#d93b25,#ff6b52);--flood:light-dark(#12aecf,#46d2ec);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624)}
+   LAYOUT title and key figures, then the coast scene full width; each section pairs one working tool with its explanation; phones stack */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a1c);--ink:light-dark(#0f2224,#e6f0ef);--mute:light-dark(#4b6163,#9fb5b4);--line:light-dark(#d8e3e2,#23393c);--panel:light-dark(#eef5f4,#11272a);--card:light-dark(#ffffff,#0f2427);--sea:light-dark(#0c6a72,#3aa9ae);--onsea:light-dark(#ffffff,#06181a);--paddy:light-dark(#4b8a2c,#79b853);--heat:light-dark(#d93b25,#ff6b52);--flood:light-dark(#12aecf,#46d2ec);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--hit:light-dark(#0f9fbf,#22aecb);--fa:light-dark(#e4572e,#f0663f);--miss:light-dark(#7b4fd6,#9878f2);--dry:light-dark(#cfd9d8,#2c4245);--perm:light-dark(#34495e,#7f97ad);--landT:light-dark(#eef1ea,#182a2c);--bgdT:light-dark(#e2e5dc,#132226);--seaT:light-dark(#d6e9ec,#0c2b31)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
 h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:20px;letter-spacing:-.01em}
 p{margin:0 0 .9em;max-width:68ch}a{color:var(--sea)}
-.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute)}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.scroll{overflow-x:auto}
-.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font-family:Archivo,system-ui,sans-serif}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.band{padding-block:clamp(36px,5vw,76px);padding-inline:max(5vw,16px)}.alt{background:var(--panel)}
+.wrap{max-width:1240px;margin:0 auto}.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute);margin-top:14px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.small{font-size:14px;color:var(--mute)}.scroll{overflow-x:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+.seg button,.chip{font:inherit;font-size:14.5px;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sea);color:var(--onsea);font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--flood);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--sea);cursor:pointer;margin:0}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}svg text{font-family:Archivo,system-ui,sans-serif}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13.5px;line-height:1.45;box-shadow:0 6px 18px rgb(0 0 0/.14);opacity:0;transition:opacity .12s;white-space:nowrap;z-index:3}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="pFA" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="var(--fa)"/><path d="M0 1L1 0" stroke="#fff" stroke-width=".16"/></pattern>
+<pattern id="pMiss" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="var(--miss)"/><circle cx=".5" cy=".5" r=".17" fill="#fff"/></pattern>
+</defs></svg>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:6px 22px;align-items:center;flex-wrap:wrap;padding:10px max(5vw,16px)}
+nav{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px 20px;align-items:center;flex-wrap:wrap;padding:8px max(5vw,16px)}
 nav b{font-weight:800;font-size:18px;margin-right:auto;color:var(--sea)}
-nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:8px 0}
-nav a:hover,nav a:focus-visible{color:var(--sea);text-decoration:underline}
+nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:9px 0}nav a:hover{color:var(--sea);text-decoration:underline}
 </style>
-<nav><div class="wrap"><b>BayWatch-EWS</b><a href="#how">How it works</a><a href="#flood">Flood</a><a href="#heat">Heat</a><a href="#fair">Validation</a><a href="#next">Roadmap</a><a href="#data">Data</a></div></nav>
+<nav><div class="wrap"><b>BayWatch-EWS</b><a href="#radar">Radar</a><a href="#flood">Amphan map</a><a href="#heat">Heat</a><a href="#trust">Scoring</a><a href="#run">Run it</a></div></nav>
 
 <style>
-.hero{padding-bottom:28px}
-.hero h1{font-size:clamp(34px,4.6vw,56px);max-width:22ch}
-.hero .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px 56px;align-items:start;margin-top:22px}
-.sub{font-size:clamp(18px,1.9vw,23px);font-weight:500;color:var(--mute);line-height:1.4;margin:0;max-width:34ch}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.kpis div{background:var(--bg);padding:16px 18px}
-.kpis strong{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;letter-spacing:-.02em}
-.kpis small{display:block;font-size:14px;color:var(--mute);line-height:1.35;margin-top:4px}
-.k-flood{color:var(--sea)}.k-heat{color:var(--heat)}
-.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:600;text-decoration:none;background:var(--sea);color:#fff}
-.links a+a{background:transparent;color:var(--sea);border:1.5px solid var(--sea)}
-@media(max-width:800px){.hero .split{grid-template-columns:minmax(0,1fr)}}
+.hero{padding-bottom:28px}.hero h1{font-size:clamp(34px,4.6vw,56px);max-width:21ch}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px 56px;align-items:start;margin-top:22px}
+.sub{font-size:clamp(18px,1.9vw,22px);font-weight:500;color:var(--mute);line-height:1.42;margin:0;max-width:36ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.kpis div{background:var(--bg);padding:16px 18px}.kpis strong{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.kpis small{display:block;font-size:14px;color:var(--mute);line-height:1.35;margin-top:4px}.kf{color:var(--sea)}.kh{color:var(--heat)}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.links:empty{display:none}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:7px;font-weight:600;text-decoration:none;border:1.5px solid var(--sea);color:var(--sea)}
+.links a:first-child{background:var(--sea);color:var(--onsea)}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="band hero"><div class="wrap">
-  <h1>Flood and heatwave monitoring for the Bay of Bengal coast, checked against the ground</h1>
-  <div class="split">
-  <div>
-    <p class="sub">A Google Earth Engine and Python framework for coastal West Bengal and Odisha, built and verified on Cyclone Amphan (2020) and the 2024 heatwaves.</p>
-    <div class="links" id="links"></div>
-  </div>
-  <div class="kpis">
-    <div><strong class="k-flood num">2,228 km²</strong><small>flooded after Cyclone Amphan, mapped from Sentinel-1 radar</small></div>
-    <div><strong class="k-flood num">~448,000</strong><small>residents living in flooded 100 m cells</small></div>
-    <div><strong class="k-heat num">3 of 3</strong><small>heatwave episodes of 2024 caught by ERA5-Land, checked against IMD</small></div>
-    <div><strong class="k-heat num">0.83 → 0.52</strong><small>false-alarm ratio for severe heatwaves after calibration</small></div>
-  </div>
-  </div>
-</div></header>
+<h1>How well can satellites warn the Bay of Bengal coast about floods and heat?</h1>
+<div class="split">
+<div><p class="sub">An interactive tour of BayWatch-EWS. Tune a radar flood detector, walk through 1,000 checked points from Cyclone Amphan, and test India's heatwave rule against the 2024 season.</p><div class="links" id="links"></div></div>
+<div class="kpis">
+<div><strong class="kf num">2,228 km²</strong><small>flooded after Cyclone Amphan, mapped from Sentinel-1 radar</small></div>
+<div><strong class="kf num">~448,000</strong><small>residents living in flooded 100 m cells</small></div>
+<div><strong class="kh num">3 of 3</strong><small>2024 heatwave episodes caught by ERA5-Land, checked against IMD</small></div>
+<div><strong class="kh num">0.83 → 0.52</strong><small>false-alarm ratio for severe heatwaves after calibration</small></div>
+</div></div></div></header>
 
 <style>
-.scene{position:relative;margin:0;height:clamp(240px,34vw,400px);border-block:1px solid var(--line);overflow:hidden}
+.scene{position:relative;margin:0;height:clamp(250px,34vw,410px);border-block:1px solid var(--line);overflow:hidden}
 .scene svg{position:absolute;inset:0;width:100%;height:100%}
-.spin{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}
-@keyframes spin{to{transform:rotate(-360deg)}}
-.beam{animation:pulse 3.2s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.35}}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
+.hs{position:absolute;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border-radius:20px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 3px 12px rgb(0 0 0/.18);white-space:nowrap}
+.hs i{width:12px;height:12px;border-radius:50%;background:var(--flood);box-shadow:0 0 0 4px color-mix(in srgb,var(--flood) 30%,transparent)}.hs.h i{background:var(--heat);box-shadow:0 0 0 4px color-mix(in srgb,var(--heat) 30%,transparent)}
+.hs:hover{background:var(--sea);color:var(--onsea)}
 .cap{padding:10px max(5vw,16px) 0;max-width:1240px;margin:0 auto;font-size:14px;color:var(--mute)}
-:root{--hut:light-dark(#e9dcc3,#6b5f4b);--roof:light-dark(#a0703f,#5d4126);--door:light-dark(#6b4a2b,#2e2216);--pv:light-dark(#2c4f7a,#3f6fa6);--pvs:light-dark(#9ab7d4,#88a9cc);--sat:light-dark(#e9edf0,#c9d2d8);--sats:light-dark(#77878f,#56656d);--sky1:light-dark(#fde9d6,#0d2326);--sky2:light-dark(#e3f1f1,#14333a);--land1:light-dark(#8fbf5a,#2f5a28);--land2:light-dark(#5f9a37,#244a20);--sea1:light-dark(#1b8a93,#0f5157);--sea2:light-dark(#0b5960,#082f33)}
+:root{--sky1:light-dark(#fde9d6,#0d2326);--sky2:light-dark(#e3f1f1,#14333a);--land1:light-dark(#8fbf5a,#2f5a28);--land2:light-dark(#5f9a37,#244a20);--sea1:light-dark(#1b8a93,#0f5157);--sea2:light-dark(#0b5960,#082f33);--hut:light-dark(#e9dcc3,#6b5f4b);--roof:light-dark(#a0703f,#5d4126);--door:light-dark(#6b4a2b,#2e2216);--pv:light-dark(#2c4f7a,#3f6fa6);--pvs:light-dark(#9ab7d4,#88a9cc);--sat:light-dark(#e9edf0,#c9d2d8);--sats:light-dark(#77878f,#56656d)}
 </style>
-<figure class="scene" role="img" aria-label="Illustration: a radar satellite scans flooded paddy fields on the coast while a cyclone spins over the sea and the sun heats the land inland">
+<figure class="scene" id="scene" role="img" aria-label="Illustration: a radar satellite scans flooded paddy fields on the coast while a cyclone spins over the sea and the sun heats the land inland">
 <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice">
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
-<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea1)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient>
+<linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea1)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient>
 <linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--flood);stop-opacity:.05"/><stop offset="1" style="stop-color:var(--flood);stop-opacity:.4"/></linearGradient>
 <g id="palm"><path d="M0 0 q4 -30 2 -58" stroke="#5b4a33" stroke-width="5" fill="none"/><path d="M2 -58 q-26 -8 -40 6 q20 -2 40 -6 q-10 -22 -32 -24 q18 10 32 24 q14 -20 36 -16 q-22 4 -36 16 q30 -4 40 12 q-20 -10 -40 -12z" fill="var(--paddy)"/></g>
 <g id="hut"><rect x="-14" y="-16" width="28" height="16" fill="var(--hut)"/><path d="M-19 -15 L0 -32 L19 -15z" fill="var(--roof)"/><rect x="-4" y="-10" width="8" height="10" fill="var(--door)"/></g>
 </defs>
 <rect width="1200" height="420" fill="url(#sky)"/>
-<g opacity=".9"><circle cx="150" cy="92" r="70" fill="var(--heat)" opacity=".12"/><circle cx="150" cy="92" r="48" fill="var(--heat)" opacity=".22"/><circle cx="150" cy="92" r="32" fill="var(--heat)"/></g>
-<g fill="none" stroke="var(--heat)" stroke-width="2" opacity=".35"><path d="M60 196 q20 -8 40 0 t40 0 t40 0 t40 0"/><path d="M110 214 q20 -8 40 0 t40 0 t40 0"/><path d="M40 232 q20 -8 40 0 t40 0 t40 0 t40 0"/></g>
-<g transform="translate(990 110)"><g class="spin">
-<circle r="96" fill="#ffffff" opacity=".18"/>
+<circle cx="300" cy="86" r="70" fill="var(--heat)" opacity=".12"/><circle cx="300" cy="86" r="48" fill="var(--heat)" opacity=".22"/><circle cx="300" cy="86" r="32" fill="var(--heat)"/>
+<g fill="none" stroke="var(--heat)" stroke-width="2" opacity=".35"><path d="M40 196 q20 -8 40 0 t40 0 t40 0 t40 0"/><path d="M90 214 q20 -8 40 0 t40 0 t40 0"/><path d="M20 232 q20 -8 40 0 t40 0 t40 0 t40 0"/></g>
+<g transform="translate(990 110)"><g class="spin"><circle r="96" fill="#ffffff" opacity=".18"/>
 <g fill="none" stroke="#ffffff" stroke-linecap="round" opacity=".85"><path id="arm" d="M0 -10 C 40 -20 80 10 86 60" stroke-width="18"/><use href="#arm" transform="rotate(90)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(270)"/></g>
 <g fill="none" stroke="#cfe3e4" stroke-linecap="round" opacity=".7"><path id="arm2" d="M0 -26 C 52 -38 106 4 112 70" stroke-width="7"/><use href="#arm2" transform="rotate(120)"/><use href="#arm2" transform="rotate(240)"/></g>
 <circle r="11" fill="var(--sky2)"/></g></g>
-<path d="M760 420 L760 300 C 800 280 850 270 900 262 C 980 250 1080 246 1200 244 L1200 420z" fill="url(#sea)"/>
+<path d="M760 420 L760 300 C 800 280 850 270 900 262 C 980 250 1080 246 1200 244 L1200 420z" fill="url(#seaG)"/>
 <g stroke="#ffffff" stroke-opacity=".35" stroke-width="2" fill="none"><path d="M860 300 q20 -6 40 0 t40 0"/><path d="M990 330 q20 -6 40 0 t40 0 t40 0"/><path d="M900 370 q20 -6 40 0 t40 0"/></g>
 <path d="M0 420 L0 250 C 200 236 420 240 600 250 C 680 254 740 266 790 296 L760 420z" fill="var(--land2)"/>
-<g id="rows"></g>
-<g id="flood"></g>
+<g id="rows"></g><g id="fl"></g>
 <use href="#hut" x="300" y="262"/><use href="#hut" x="338" y="266"/><use href="#hut" x="250" y="270"/>
-<use href="#palm" x="210" y="266"/><use href="#palm" x="380" y="268" transform="scale(1)"/><use href="#palm" x="720" y="290"/>
-<g transform="translate(560 64)">
-<path class="beam" d="M0 8 L120 250 L250 250 Z" fill="url(#bm)"/>
+<use href="#palm" x="210" y="266"/><use href="#palm" x="390" y="268"/><use href="#palm" x="720" y="290"/>
+<g transform="translate(560 64)"><path d="M0 8 L120 250 L250 250 Z" fill="url(#bm)"/>
 <rect x="-46" y="-6" width="34" height="14" fill="var(--pv)" stroke="var(--pvs)"/><rect x="12" y="-6" width="34" height="14" fill="var(--pv)" stroke="var(--pvs)"/>
-<rect x="-12" y="-10" width="24" height="22" rx="3" fill="var(--sat)" stroke="var(--sats)"/>
-<rect x="-10" y="12" width="20" height="5" fill="var(--sats)"/>
-</g>
-</svg></figure>
-<p class="cap">Sentinel-1 radar sees new flood water as ground that turned dark; heat inland is tracked with ERA5-Land and checked against India Meteorological Department (IMD) observations.</p>
+<rect x="-12" y="-10" width="24" height="22" rx="3" fill="var(--sat)" stroke="var(--sats)"/><rect x="-10" y="12" width="20" height="5" fill="var(--sats)"/></g>
+</svg>
+<a class="hs" href="#radar" data-x="712" data-y="64"><i></i>How radar sees floods</a>
+<a class="hs" href="#flood" data-x="560" data-y="396"><i></i>Amphan flood map</a>
+<a class="hs h" href="#heat" data-x="300" data-y="150"><i></i>Heatwave check</a>
+</figure>
+<p class="cap">Tap a label to jump to its interactive. Everything below runs in your browser on the project's real outputs, except the one radar scene marked as simulated.</p>
 
 <style>
-.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:32px;position:relative}
-.route::before{content:"";position:absolute;left:4%;right:4%;top:15px;height:4px;background:var(--sea);border-radius:2px}
-.st{position:relative;padding-top:42px}
-.st::before{content:"";position:absolute;top:4px;left:0;width:26px;height:26px;border-radius:50%;background:var(--bg);border:5px solid var(--sea)}
-.st.later::before{border-style:dashed;border-color:var(--mute)}
-.st h3{margin-bottom:6px}.st p{font-size:15px;color:var(--mute);margin:0}
-.st em{display:inline-block;font-style:normal;font-size:13px;font-weight:600;color:var(--heat);margin-bottom:4px}
-@media(max-width:760px){.route{grid-template-columns:minmax(0,1fr);gap:22px}.route::before{left:11px;right:auto;top:8px;bottom:8px;width:4px;height:auto}.st{padding:0 0 0 46px}.st::before{top:2px}}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:28px 40px;margin-top:30px;align-items:start}
+.ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:15px;margin-top:16px}.ctl label span{font-weight:500;color:var(--sea)}
+.ctl .hint{font-size:13.5px;color:var(--mute);margin:2px 0 0;line-height:1.4}
+.score3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.score3 div{border-radius:8px;padding:10px 12px;background:var(--panel);border-left:5px solid}.score3 strong{display:block;font-size:24px;font-weight:800;line-height:1.1}.score3 small{font-size:13px;color:var(--mute);line-height:1.3;display:block}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.panels figure{margin:0}.panels svg{width:100%;height:auto;display:block;border-radius:6px;cursor:crosshair;touch-action:manipulation}
+.panels figcaption{font-size:14px;font-weight:600;margin-top:6px}.panels figcaption small{font-weight:400;color:var(--mute)}
+.ptabs{display:none;margin-bottom:12px}
+.insp{margin-top:16px;font-size:15px;line-height:1.5}.sq{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 6px 0 3px}.insp .ok{color:var(--sea);font-weight:600}.insp .no{color:var(--mute)}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:26px}
+.types button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.types button:hover,.types button[aria-pressed=true]{border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
+.types .sw{display:flex;gap:3px;align-items:center;grid-row:span 2}.types .sw i{width:16px;height:16px;border-radius:3px;display:block}
+.types b{font-size:14.5px}.types span{font-size:13px;color:var(--mute);line-height:1.35}
+details.code{margin-top:22px}details.code summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:13.5px;line-height:1.55;overflow-x:auto;margin:6px 0 0}
+.cbtn{font:inherit;font-size:13.5px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;margin-top:8px}
+@media(max-width:900px){.simgrid{grid-template-columns:minmax(0,1fr)}.types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ptabs{display:inline-flex}.panels{grid-template-columns:minmax(0,1fr)}.panels figure{display:none}.panels[data-show=B] .pB,.panels[data-show=A] .pA,.panels[data-show=R] .pR{display:block}.types{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="how" style="background:var(--panel)"><div class="wrap">
-<h2>Five steps from raw satellite data to a checked warning</h2>
-<p class="lead" style="margin-top:14px">Most student hazard maps stop at a picture. This one spends as much effort on step four, measuring how often the picture is right, as on making it.</p>
-<div class="route">
-<div class="st"><h3>Collect</h3><p>Radar, optical, reanalysis and ground data pulled inside Google Earth Engine; only small tables leave the cloud.</p></div>
-<div class="st"><h3>Detect</h3><p>Flood water by radar change detection; heatwaves by the IMD's official rule applied day by day.</p></div>
-<div class="st later"><em>Next phase</em><h3>Forecast</h3><p>Chance of each hazard 1 to 15 days ahead from ensemble weather forecasts.</p></div>
-<div class="st"><h3>Verify</h3><p>Scores against independent references: Sentinel-2 water and IMD gridded temperatures.</p></div>
-<div class="st"><h3>Show</h3><p>A public Earth Engine app with flood, heat and population layers and a click inspector.</p></div>
-</div></div></section>
+<section class="band alt" id="radar"><div class="wrap">
+<h2>Flood water goes dark on radar, but not every dark patch is a flood</h2>
+<p class="lead">Sentinel-1 sends microwave pulses that pass through cyclone clouds. Calm water mirrors them away, so new flood water shows up as ground that turned dark. Set the two thresholds yourself and see which pixels the rule flags.</p>
+<div class="simgrid">
+<div class="ctl">
+<div class="seg" id="simPre" role="group" aria-label="Threshold presets"></div>
+<label for="sC">Must darken by more than <span id="sCv"></span></label>
+<input id="sC" type="range" min="-6" max="-1" step="0.5" value="-2">
+<p class="hint">Change from the before image to the after image</p>
+<label for="sA">And end up darker than <span id="sAv"></span></label>
+<input id="sA" type="range" min="-24" max="-14" step="0.5" value="-18">
+<p class="hint">Absolute brightness after the cyclone (VH channel)</p>
+<div class="score3">
+<div style="border-color:var(--hit)"><strong id="sH" class="num"></strong><small id="sHt">flooded pixels found</small></div>
+<div style="border-color:var(--fa)"><strong id="sF" class="num"></strong><small>false alarms</small></div>
+<div style="border-color:var(--miss)"><strong id="sM" class="num"></strong><small>floods missed</small></div>
+</div>
+<div class="insp" id="simInfo"></div>
+</div>
+<div>
+<div class="seg ptabs" id="ptabs" role="group" aria-label="Choose panel"><button data-p="B">Before</button><button data-p="A">After</button><button data-p="R" aria-pressed="true">Result</button></div>
+<div class="panels" id="panels" data-show="R">
+<figure class="pB"><svg id="simB" viewBox="0 0 36 20" shape-rendering="crispEdges" aria-label="Radar image before the cyclone"></svg><figcaption>Before <small>· 1–15 May</small></figcaption></figure>
+<figure class="pA"><svg id="simA" viewBox="0 0 36 20" shape-rendering="crispEdges" aria-label="Radar image after the cyclone"></svg><figcaption>After <small>· 21–27 May</small></figcaption></figure>
+<figure class="pR"><svg id="simR" viewBox="0 0 36 20" shape-rendering="crispEdges" aria-label="Pixels flagged by the rule compared with what is really there"></svg><figcaption>Result <small>· found, false alarm, missed</small></figcaption></figure>
+</div>
+<p class="small" style="margin-top:10px">Simulated 36 × 20 pixel scene with typical Sentinel-1 VH brightness for each surface. Click any pixel to see the rule work on it; hover a surface below to highlight it.</p>
+</div></div>
+<div class="types" id="types"></div>
+<details class="code"><summary>The same rule in the project's Earth Engine code</summary>
+<pre id="code1">before = s1(pre_window).median().focalMedian(50, "circle", "meters")
+after  = s1(post_window).min().focalMedian(50, "circle", "meters")
+flood  = after.subtract(before).lt(-2).And(after.lt(-18))      # the two thresholds
+flood  = (flood.updateMask(permanent_water().Not())               # JRC river mask
+               .updateMask(slope_deg().lt(5)).selfMask())          # no floods on slopes
+flood  = flood.updateMask(flood.connectedPixelCount(25, False).gte(8))  # drop specks</pre>
+<button class="cbtn" data-copy="code1">Copy</button></details>
+</div></section>
 
 <style>
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px 56px;margin-top:28px;align-items:start}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 8px;max-width:520px}
-.tiles figure{margin:0}.tiles svg{width:100%;aspect-ratio:1;display:block;border-radius:4px}
-.tiles figcaption{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.3}
-.rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:10.5em minmax(0,1fr) 5.2em 6em;gap:10px;align-items:center;font-size:15px}
-.row .bar{height:14px;border-radius:0 4px 4px 0;background:var(--sea)}
-.row .v{text-align:right}.row .p{text-align:right;color:var(--mute)}
-.rowhead{font-size:13px;color:var(--mute);font-weight:600}
-@media(max-width:520px){.row{grid-template-columns:7.5em minmax(0,1fr) 4.6em;font-size:14px}.row .p{display:none}}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--mute);font-weight:600}
-td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.pick td{background:color-mix(in srgb,var(--flood) 14%,transparent);font-weight:600}
-.meter{display:inline-block;width:56px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--sea)}
-.note{border-left:4px solid var(--heat);padding:12px 16px;background:var(--panel);border-radius:0 6px 6px 0;margin-top:24px;max-width:none}
-.note p{max-width:none;margin:0}
-@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 40px;margin-top:30px;align-items:start}
+.mapbox{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:pan-y}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.outs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.outs button{display:flex;align-items:center;gap:10px;font:inherit;font-size:14.5px;text-align:left;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.outs button[aria-pressed=false]{opacity:.45;text-decoration:line-through}.outs svg{flex:none}.outs b{margin-left:auto;font-variant-numeric:tabular-nums}
+.zt tr{cursor:pointer}.zt tr.on td{background:color-mix(in srgb,var(--sea) 12%,transparent)}
+.zl{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700;margin-right:8px}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="flood"><div class="wrap">
-<h2>Cyclone Amphan flooded about 2,230 km² of coastal West Bengal, half of it in Purba Medinipur</h2>
-<div class="two">
+<h2>Cyclone Amphan: where the flood map was right, and where it went wrong</h2>
+<p class="lead">Amphan crossed the coast across the Sundarbans on the afternoon of 20 May 2020 and passed close to Kolkata that night. Each dot below is a real check point: 500 drawn where the map says flooded and 500 where it says dry, each judged against Sentinel-2 images from 21 to 31 May.</p>
+<div class="mapgrid">
+<div class="mapbox" id="mapbox"><svg id="map" aria-label="Map of 1,000 check points on the West Bengal coast, coloured by outcome, with Amphan's track"></svg><div class="tip" id="mapTip"></div></div>
 <div>
-<h3>How the radar finds new water</h3>
-<p style="margin-top:8px">Calm water mirrors the radar pulse away from Sentinel-1, so it shows up almost black. The map compares images from 1 to 15 May 2020 with images from 21 to 27 May, after Amphan's landfall on 20 May, and flags ground that darkened by more than 2 dB and ended below −18 dB in the VH channel.</p>
-<p>Before and after images are always taken from the same orbit direction, so the viewing geometry matches. Rivers and ponds that hold water at least ten months a year, slopes above 5° and specks smaller than eight connected pixels are removed.</p>
-<div class="tiles" id="tiles"></div>
-</div>
+<h3>Show outcomes</h3>
+<div class="outs" id="outs" style="margin-top:12px"></div>
+<h3 style="margin-top:26px">Compare zones</h3>
+<p class="small" style="margin:6px 0 8px">Shares of check points, not area-weighted. Hover or tap a row to highlight its zone.</p>
+<div class="scroll"><table class="zt"><thead><tr><th>Zone</th><th class="r">Flagged flood confirmed</th><th class="r">"Dry" points that were water</th></tr></thead><tbody id="zones"></tbody></table></div>
+<p class="small" id="zoneNote" style="margin-top:12px;min-height:3em"></p>
+</div></div>
+<p class="small" style="margin-top:12px">Track positions from India Meteorological Department bulletins of 20 May 2020; coastline from Natural Earth.</p>
+
+<style>
+.thrgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 44px;margin-top:20px;align-items:start}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-4px}
+.ro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:18px}
+.ro div{background:var(--card);padding:12px 14px}.ro strong{display:block;font-size:clamp(22px,2.4vw,28px);font-weight:800;line-height:1.1}.ro small{font-size:13px;color:var(--mute)}
+.bars{margin-top:20px;display:grid;gap:12px}.bars .lab{font-size:14px;font-weight:600;margin-bottom:4px}
+.track{display:flex;height:26px;border-radius:5px;overflow:hidden;background:var(--panel)}.track i{display:block;height:100%;transition:width .35s ease}
+.bkey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:10px}.bkey span{display:inline-flex;align-items:center;gap:7px}.bkey i{width:14px;height:14px;border-radius:3px;display:block}
+.prbox{position:relative;height:330px}
+@media(max-width:900px){.thrgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.ro{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<h3 style="margin-top:56px;font-size:clamp(22px,2.4vw,28px)">Slide between strict and loose thresholds</h3>
+<p style="margin-top:10px">Six settings were tried on the real Amphan images. Each score is weighted by the area each map class covers, because dry land is far larger than flooded land.</p>
+<div class="thrgrid">
 <div>
-<h3>Flooded area and residents by district</h3>
-<p style="margin-top:8px;color:var(--mute);font-size:15px">Residents counted with WorldPop 2020 (R2025A), which places people only in settlements, so flooded fields add almost no one.</p>
-<div class="rows" id="districts"></div>
+<label for="thr" style="font-weight:600;font-size:15px">Radar thresholds: <span id="thrV" style="color:var(--sea)"></span></label>
+<input id="thr" type="range" min="0" max="5" step="1" value="0">
+<div class="ticks"><span>Loose: catches more</span><span>Strict: fewer false alarms</span></div>
+<div style="margin-top:16px"><span class="small" style="margin-right:10px">Judge it against</span><div class="seg" id="refSeg" role="group" aria-label="Reference index"><button data-r="m" aria-pressed="true">MNDWI water index</button><button data-r="n">NDWI water index</button></div></div>
+<div class="ro">
+<div><strong id="roA" class="num"></strong><small>mapped flood, West Bengal</small></div>
+<div><strong id="roP" class="num"></strong><small>precision</small></div>
+<div><strong id="roR" class="num"></strong><small>recall</small></div>
+<div><strong id="roF" class="num"></strong><small>F1 score</small></div>
 </div>
+<div class="bars">
+<div><div class="lab">What the map calls flooded</div><div class="track"><i id="b1h" style="background:var(--hit)"></i><i id="b1f" style="background:var(--fa)"></i></div></div>
+<div><div class="lab">New water Sentinel-2 saw</div><div class="track"><i id="b2h" style="background:var(--hit)"></i><i id="b2m" style="background:var(--miss)"></i></div></div>
+</div>
+<div class="bkey"><span><i style="background:var(--hit)"></i>Found <b id="kH" class="num"></b></span><span><i style="background:var(--fa)"></i>False alarm <b id="kF" class="num"></b></span><span><i style="background:var(--miss)"></i>Missed <b id="kM" class="num"></b></span></div>
+<p id="thrTxt" style="margin-top:14px"></p>
+</div>
+<div><div class="prbox fig" id="prbox"><svg id="pr" aria-label="Precision against recall for the six settings"></svg><div class="tip" id="prTip"></div></div>
+<p class="small" style="margin-top:8px">Each dot is one setting; the faint line is the other water index. The chosen setting, −2 / −18 dB, then scored precision 0.69 and recall 0.42 on 1,000 fresh points it was never tuned on. A second draw of 1,000 points gave recall 0.50, so treat recall as roughly 0.42 to 0.50.</p></div>
 </div>
 
-<h3 style="margin-top:48px">Stricter thresholds make cleaner maps that miss more of the flood</h3>
-<p style="margin-top:8px">Each setting was scored against new water seen by cloud-free Sentinel-2 images (MNDWI index, 21 to 31 May) on 600 stratified points, with every score weighted by the area each map class covers. The best balance, −2 / −18 dB, was then re-checked on 1,000 fresh points it had never been tuned on.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Radar thresholds</th><th class="r">Mapped flood</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">F1</th></tr></thead><tbody id="thr"></tbody></table></div>
-<p style="font-size:14px;color:var(--mute);margin-top:10px">Fresh-point checks of the chosen map: precision 0.69 in both draws, recall 0.42 and 0.50, F1 0.52 and 0.58. Recall is reported as a range because it moves with the random draw.</p>
-
-<h3 style="margin-top:40px">Where the map goes wrong, and why</h3>
-<div class="scroll"><table class="stack" style="margin-top:12px"><thead><tr><th>Zone</th><th class="r">Flagged flood confirmed</th><th class="r">"Dry" points that were water</th><th>Reading</th></tr></thead><tbody>
-<tr><td>Southern Purba Medinipur coast</td><td class="r">90%</td><td class="r">28%</td><td>What it flags is right, but it misses much of the water: likely shallow flooding in rice fields, which bounces radar back brightly instead of looking dark.</td></tr>
-<tr><td>Northern Medinipur</td><td class="r">51%</td><td class="r">12%</td><td>Mixed errors on both sides.</td></tr>
-<tr><td>Haora, Hugli and Kolkata belt</td><td class="r">75%</td><td class="r">6%</td><td>The most balanced zone.</td></tr>
-<tr><td>North and South 24 Parganas, Sundarbans</td><td class="r">42%</td><td class="r">2%</td><td>Many false alarms; a working hypothesis is fish ponds and wetlands missing from the permanent-water mask. Mangrove flooding is largely invisible to this method.</td></tr>
-</tbody></table></div>
-<div class="note"><p><b>The reference is as uncertain as the map.</b> Two standard optical water indices disagree about fivefold on how much new water there was in the same 11,000 km² check area: about 1,900 to 2,200 km² by MNDWI against 350 to 420 km² by NDWI. By the MNDWI estimate the radar map captures roughly 60 to 75% of the true flooded area.</p></div>
+<style>
+.drow{display:grid;grid-template-columns:11em minmax(0,1fr) 6.4em;gap:12px;align-items:center;font-size:15px;padding:5px 0}
+.drow .bar{height:16px;border-radius:0 4px 4px 0;background:var(--sea);transition:width .35s ease}.drow .v{text-align:right}
+@media(max-width:520px){.drow{grid-template-columns:8.2em minmax(0,1fr) 5.4em;font-size:14px}}
+</style>
+<div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-top:56px">
+<h3 style="font-size:clamp(22px,2.4vw,28px);max-width:26ch">Purba Medinipur took half of the flooding</h3>
+<div class="seg" id="dSeg" role="group" aria-label="Sort districts by"><button data-m="0" aria-pressed="true">Flooded km²</button><button data-m="1">Residents</button><button data-m="2">Residents per flooded km²</button></div>
+</div>
+<div id="dist" style="margin-top:16px"></div>
+<p class="small" style="margin-top:10px">Residents from WorldPop 2020 (R2025A), which places people only in settlements, so flooded rice fields add almost no one. Districts with under 5 km² flooded show no density.</p>
 </div></section>
 
 <style>
-.rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 30px}
-.rule div{border:1px solid var(--line);border-radius:6px;padding:14px 16px}
-.rule strong{display:block;font-size:22px;font-weight:800;color:var(--heat)}
-.rule span{font-size:14px;color:var(--mute);line-height:1.4;display:block;margin-top:4px}
-@media(max-width:700px){.rule{grid-template-columns:minmax(0,1fr)}}
-.legend{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px;margin:12px 0 4px}
-.legend span{display:inline-flex;align-items:center;gap:8px}
-.legend i{width:22px;height:0;border-top:3px solid}
-.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 4px 14px rgb(0 0 0/.12);opacity:0;transition:opacity .12s;white-space:nowrap;z-index:2}
-.mapfig{margin:28px 0 0}.mapfig img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff}
-.mapfig figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.rulegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px;margin-top:30px;align-items:stretch}
+.verdict{display:flex;flex-direction:column;justify-content:center}.verdict strong{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.checks{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:15px;line-height:1.4}
+.checks .y{color:var(--sea);font-weight:800}.checks .n{color:var(--mute)}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;margin-top:10px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--sea)}
 </style>
-<section class="band" id="heat" style="background:var(--panel)"><div class="wrap">
-<h2>ERA5-Land caught all three 2024 heatwaves, and calibration cut its false alarms for severe heat</h2>
-<p class="lead" style="margin-top:14px">The India Meteorological Department declares a heatwave from temperature and its departure from normal. The same rule was applied, day by day, to ERA5-Land reanalysis and to IMD's own gridded observations on matching 1° cells across East India (17–27°N, 81–90°E), April to June 2024.</p>
-<div class="rule">
-<div><strong>40 °C plains · 37 °C coast</strong><span>Daily maximum must first reach this, depending on whether the cell touches the sea.</span></div>
-<div><strong>+4.5 °C · +6.4 °C</strong><span>Departure from the 1991–2020 normal for a heatwave, and above which it is severe. 45 °C or more counts on its own.</span></div>
-<div><strong>2 days running</strong><span>A single hot day is not a heatwave; the condition must hold on consecutive days.</span></div>
+<section class="band alt" id="heat"><div class="wrap">
+<h2>ERA5-Land caught all three 2024 heatwaves, and calibration made its severe warnings believable</h2>
+<p class="lead">India Meteorological Department (IMD) declares a heatwave from how hot it is and how far above normal. The project applies that rule day by day to ERA5-Land reanalysis and to IMD's own gridded observations on 67 matching 1° cells across East India.</p>
+<div class="rulegrid">
+<div class="card ctl">
+<h3>Would IMD call it a heatwave?</h3>
+<div class="seg" id="ruleEx" role="group" aria-label="Example days" style="margin-top:12px"></div>
+<div style="margin-top:14px"><div class="seg" id="locSeg" role="group" aria-label="Location"><button data-l="plains" aria-pressed="true">Plains</button><button data-l="coast">Coastal station</button></div></div>
+<label for="rT">Today's maximum <span id="rTv"></span></label><input id="rT" type="range" min="30" max="49" step="0.1" value="38.5">
+<label for="rN">Normal for this date <span id="rNv"></span></label><input id="rN" type="range" min="25" max="42" step="0.1" value="33.5">
+<label class="tog"><input type="checkbox" id="rY" checked> Yesterday met the criteria too</label>
+<p class="small" style="margin:8px 0 0">Example values, not observations.</p>
 </div>
-<h3>Share of the region under heatwave each day, April to June 2024</h3>
-<div class="legend"><span><i style="border-color:var(--ink)"></i>IMD gridded (reference)</span><span><i style="border-color:var(--s2)"></i>ERA5-Land, raw</span><span><i style="border-color:var(--s1);border-top-style:dashed"></i>ERA5-Land, calibrated</span></div>
-<div class="fig" id="tsfig"><svg id="ts" aria-label="Line chart of the percentage of 67 grid cells in heatwave each day"></svg><div class="tip" id="tip"></div></div>
+<div class="card verdict" id="verdict" aria-live="polite"></div>
+</div>
 
-<div class="two" style="margin-top:36px">
-<div>
-<h3>What calibration fixed</h3>
-<p style="margin-top:8px">ERA5-Land runs about 0.9 °C cooler than IMD on average, yet its day-to-day swings are about 19% larger, which pushed too many days past the severe line. The calibration swaps in IMD's normal for each cell and shrinks the swings to IMD's size. It is fitted on 1991–2020 only, so 2024 remains a fair out-of-sample test.</p>
-<p>Overall skill stays the same while severe-heatwave warnings become far more trustworthy. What remains is timing and placement: a heatwave that starts a day early or sits one cell over cannot be fixed by adjusting temperatures.</p>
+<style>
+.tbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:18px}
+.lg{display:flex;flex-wrap:wrap;gap:6px}.lg button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);cursor:pointer}
+.lg button[aria-pressed=false]{opacity:.45}.lg i{width:20px;border-top:3px solid;display:block}
+.chart{height:340px;margin-top:10px}.diffc{height:150px;margin-top:6px}
+</style>
+<h3 style="margin-top:56px;font-size:clamp(22px,2.4vw,28px)">Replay the 2024 heat season</h3>
+<div class="tbar"><div class="seg" id="epSeg" role="group" aria-label="Zoom to an episode"></div><div class="lg" id="serLg"></div></div>
+<div class="fig chart" id="tsBox"><svg id="ts" aria-label="Share of 67 grid cells in heatwave each day, April to June 2024"></svg><div class="tip" id="tsTip"></div></div>
+<div class="tbar" style="margin-top:14px"><span style="font-weight:600;font-size:15px">Daily gap from IMD, in grid cells</span><div class="seg" id="cmpSeg" role="group" aria-label="Which ERA5-Land version"><button data-c="raw" aria-pressed="true">Raw</button><button data-c="cal">Calibrated</button></div></div>
+<div class="fig diffc" id="dfBox"><svg id="df" aria-label="Daily difference in heatwave cells between ERA5-Land and IMD"></svg></div>
+<div class="scroll" style="margin-top:14px"><table><thead><tr><th>In this window</th><th class="r">Heatwave cell-days</th><th class="r">Peak share</th><th class="r">Peak day</th></tr></thead><tbody id="epStats"></tbody></table></div>
+
+<style>
+.scgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px 44px;margin-top:20px;align-items:start}
+.db{display:grid;grid-template-columns:10.5em minmax(0,1fr) 3.4em 3.4em;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px;border-radius:6px}
+.db:hover,.db.on{background:color-mix(in srgb,var(--sea) 9%,transparent)}
+.db .tr{position:relative;height:22px}.db .tr .ax{position:absolute;left:0;right:0;top:10px;height:2px;background:var(--line)}
+.db .tr .ln{position:absolute;top:9px;height:4px;background:var(--mute);opacity:.5;border-radius:2px}
+.db .tr .dt{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--card)}
+.db .tr .one{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--mute)}
+.db .vr,.db .vc{text-align:right;font-variant-numeric:tabular-nums}.db .vc{font-weight:700}
+.fx{margin-top:14px;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.mapfig{margin:36px 0 0}.mapfig img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}.mapfig figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+@media(max-width:900px){.scgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.db{grid-template-columns:7.6em minmax(0,1fr) 3em 3em;font-size:14px}}
+</style>
+<div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-top:56px">
+<h3 style="font-size:clamp(22px,2.4vw,28px);max-width:30ch">Calibration cut severe false alarms from 70 to 12 without losing skill</h3>
+<div class="seg" id="scSeg" role="group" aria-label="Which events"><button data-s="any" aria-pressed="true">Any heatwave day</button><button data-s="sev">Severe only</button></div>
 </div>
-<div class="scroll"><table class="stack"><thead><tr><th>Score (6,097 cell-days)</th><th class="r">Raw</th><th class="r">Calibrated</th></tr></thead><tbody id="cal"></tbody></table></div>
+<div class="scgrid">
+<div><div id="ctabs"></div>
+<p class="small" style="margin-top:12px">6,097 cell-days, 1 April to 30 June 2024. Calibration swaps in IMD's 1991–2020 normal for each cell and shrinks ERA5-Land's day-to-day swings, which are about 19% too large, to IMD's size. It is fitted on 1991–2020 only.</p></div>
+<div><div id="dumb"></div>
+<div class="bkey" style="margin-top:10px"><span><i style="background:var(--s2);border-radius:50%"></i>Raw</span><span><i style="background:var(--s1);border-radius:50%"></i>Calibrated</span><span class="small">Tap a score to see how it is worked out</span></div>
+<div class="fx" id="fx"></div></div>
 </div>
-<figure class="mapfig"><img src="heatwave-days-map.png" alt="Three maps of heatwave days per 1 degree cell in April to June 2024: IMD, ERA5-Land, and their difference" loading="lazy" width="2250" height="720"><figcaption>Heatwave days per cell, raw ERA5-Land against IMD. The extra days cluster over interior western West Bengal and Jharkhand.</figcaption></figure>
+<p class="small" style="margin-top:16px">Daily maximum temperature, ERA5-Land against IMD: mean bias −0.89 °C raw and 0.00 °C calibrated; RMSE 1.86 °C to 1.21 °C; correlation 0.89 to 0.93.</p>
+<figure class="mapfig"><img src="heatwave-days-map.png" alt="Three maps of heatwave days per 1 degree cell in April to June 2024: IMD, raw ERA5-Land, and their difference" loading="lazy" width="2250" height="720"><figcaption>Heatwave days per cell, raw ERA5-Land against IMD. The extra days cluster over interior western West Bengal and Jharkhand.</figcaption></figure>
 </div></section>
 
 <style>
-.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:28px}
-.grid4 h3{margin-bottom:6px;color:var(--sea)}
-@media(max-width:700px){.grid4{grid-template-columns:minmax(0,1fr)}}
+.trgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 48px;margin-top:28px;align-items:start}
+.rules{display:grid;gap:18px}.rules h3{color:var(--sea);margin-bottom:6px}.rules p{margin:0}
+.wbox{height:320px}
+@media(max-width:900px){.trgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="fair"><div class="wrap">
-<h2>Four rules that keep the scores honest</h2>
-<div class="grid4">
-<div><h3>Tune on one set, report on another</h3><p>Flood thresholds were chosen on one draw of check points and scored on fresh ones; the heat calibration was fitted on 1991–2020 and judged on 2024.</p></div>
-<div><h3>Weight by area</h3><p>Check points were drawn equally from flooded and dry map classes, but dry land is far larger. Area weighting (Olofsson et al., 2014) stops the dry class from inflating recall, which unweighted counts put near 0.85.</p></div>
-<div><h3>Score only what the method claims</h3><p>Water already present before the cyclone was excluded from the reference, because radar change detection only looks for new water.</p></div>
-<div><h3>Report the reference's own doubt</h3><p>When two reasonable references disagree fivefold, that disagreement is a result in itself and is reported beside the scores.</p></div>
-</div></div></section>
+<section class="band" id="trust"><div class="wrap">
+<h2>Why the scores can be trusted, and the trap they avoid</h2>
+<div class="trgrid">
+<div><h3>Counting points instead of area makes every setting look equally good</h3>
+<p class="small" style="margin-top:6px">Recall of the flood map at each threshold setting, MNDWI reference</p>
+<div class="fig wbox" id="wBox"><svg id="wt" aria-label="Recall by threshold setting, counted by points and weighted by area"></svg><div class="tip" id="wTip"></div></div>
+<p style="margin-top:12px">The check drew equal numbers of points from flooded and dry map classes, but dry land covers about seven times more of the check area. Counted naively, recall sits near 0.85 for every setting. Weighted by area (Olofsson et al., 2014), it falls from 0.47 to 0.16 as the thresholds tighten.</p></div>
+<div class="rules">
+<div><h3>Tune on one set, report on another</h3><p>Thresholds were chosen on one draw of points and scored on 1,000 fresh ones: F1 0.55 while tuning, 0.52 on the fresh points. The heat calibration was fitted on 1991–2020 and judged only on 2024.</p></div>
+<div><h3>Score only what the method claims</h3><p>Fish ponds and rivers that held water before the cyclone are taken out of the reference, because radar change detection only looks for new water.</p></div>
+<div><h3>Report the reference's own doubt</h3><p>Two standard optical indices disagree about fivefold on how much new water Sentinel-2 saw in the same 11,000 km² check area: roughly 1,900 to 2,100 km² by MNDWI against 350 to 420 km² by NDWI. Flip the reference in the slider above to see it.</p></div>
+</div></div></div></section>
 
 <style>
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px;margin-top:24px}
-.cols ul{margin:0;padding-left:1.1em}.cols li{margin-bottom:10px;max-width:62ch}
-@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="next" style="background:var(--panel)"><div class="wrap">
-<h2>Limits today, and what comes next</h2>
-<div class="cols">
-<div><h3>Known limits</h3><ul style="margin-top:12px">
-<li>The IMD heatwave rule is defined for weather stations; applying it to 1° grid cells is an approximation, and IMD's two-station requirement is not used.</li>
-<li>The rule ignores humidity, which matters most on this humid coast.</li>
-<li>Radar change detection misses flooding under crops, mangroves and buildings.</li>
-<li>Sentinel-2 references come from days after the radar images, when some water had drained.</li>
-<li>Residents in flooded cells understate people affected, since neighbouring villages are not counted.</li>
-</ul></div>
-<div><h3>Next phase</h3><ul style="margin-top:12px">
-<li>1 to 15 day probabilities of heavy rain and heatwave from the open ECMWF AIFS ensemble, and Google WeatherNext where access is granted, scored with the Brier skill score and reliability diagrams.</li>
-<li>A humid-heat index from ERA5-Land dew point, to find coastal days the dry-heat rule misses.</li>
-<li>Flood susceptibility with Random Forest and XGBoost, checked by spatially blocked cross-validation.</li>
-<li>An aquaculture mask for the 24 Parganas, drought indices (SPI, VHI, soil moisture) and cyclone exposure from IBTrACS tracks.</li>
-</ul></div>
-</div></div></section>
-
-<style>
-footer{border-top:1px solid var(--line)}
+.rungrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 48px;margin-top:26px;align-items:start}
+.rungrid ul{margin:10px 0 0;padding-left:1.1em}.rungrid li{margin-bottom:10px}
+code{font-size:.92em;overflow-wrap:anywhere}
 footer .wrap{display:flex;gap:10px 28px;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:var(--mute)}
-code{font-size:.9em;overflow-wrap:anywhere}
+@media(max-width:900px){.rungrid{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="data"><div class="wrap">
-<h2>Data and tools</h2>
-<div class="scroll" style="margin-top:20px"><table class="stack"><thead><tr><th>Dataset</th><th>Earth Engine ID or source</th><th>Used for</th></tr></thead><tbody>
-<tr><td>Sentinel-1 radar</td><td><code>COPERNICUS/S1_GRD</code></td><td>Flood detection (VH backscatter)</td></tr>
-<tr><td>Sentinel-2 optical</td><td><code>COPERNICUS/S2_SR_HARMONIZED</code>, <code>GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED</code></td><td>Independent water reference</td></tr>
+<section class="band alt" id="run"><div class="wrap">
+<h2>Run it yourself, and what comes next</h2>
+<div class="rungrid">
+<div><h3>Reproduce the results</h3>
+<p class="small" style="margin-top:6px">Needs Python 3.10 or newer and a free noncommercial Google Earth Engine project. Put your project ID in <code>.env</code>, copied from <code>.env.example</code>.</p>
+<pre id="code2">git clone https://github.com/greatestansh/Baywatch.git
+cd Baywatch
+pip install -r requirements.txt
+python scripts/01_check_setup.py
+python scripts/03_heatwave_verification.py
+python scripts/02_amphan_flood.py
+python scripts/05_flood_sensitivity.py
+pytest -q</pre>
+<button class="cbtn" data-copy="code2">Copy</button>
+<details class="code"><summary>Datasets used</summary>
+<div class="scroll"><table style="margin-top:6px"><thead><tr><th>Dataset</th><th>Source</th><th>Used for</th></tr></thead><tbody>
+<tr><td>Sentinel-1 radar</td><td><code>COPERNICUS/S1_GRD</code></td><td>Flood detection</td></tr>
+<tr><td>Sentinel-2 and Cloud Score+</td><td><code>COPERNICUS/S2_SR_HARMONIZED</code></td><td>Independent water reference</td></tr>
 <tr><td>JRC Global Surface Water</td><td><code>JRC/GSW1_4/GlobalSurfaceWater</code></td><td>Permanent-water mask</td></tr>
 <tr><td>Copernicus DEM</td><td><code>COPERNICUS/DEM/GLO30</code></td><td>Slope mask</td></tr>
-<tr><td>WorldPop R2025A</td><td><code>WorldPop/GP/100m/R2025A/v1/pop</code></td><td>Residents in flooded cells</td></tr>
-<tr><td>FAO GAUL 2025</td><td><code>FAO/GAUL/2025/level2</code></td><td>District boundaries</td></tr>
+<tr><td>WorldPop R2025A</td><td><code>WorldPop/GP/100m/R2025A/v1/pop</code></td><td>Residents</td></tr>
+<tr><td>FAO GAUL 2025</td><td><code>FAO/GAUL/2025/level2</code></td><td>Districts</td></tr>
 <tr><td>ERA5-Land daily</td><td><code>ECMWF/ERA5_LAND/DAILY_AGGR</code></td><td>Daily maximum temperature</td></tr>
-<tr><td>IMD gridded temperature</td><td>1° daily Tmax via the imdlib Python package</td><td>Heatwave ground truth</td></tr>
-</tbody></table></div>
-<p style="margin-top:18px;font-size:15px;color:var(--mute)">Built with the Earth Engine Python API, xarray, pandas and geemap, with unit tests for the heatwave rule and the scoring code.</p>
-</div></section>
-<footer class="band" style="padding-block:24px"><div class="wrap"><span id="byline">Anshul Gupta · student research project, IIT Kharagpur</span><span>Satellite data: Copernicus (ESA), ECMWF, JRC, WorldPop, FAO; ground truth: India Meteorological Department.</span></div></footer>
+<tr><td>IMD gridded Tmax</td><td>1° daily, via <code>imdlib</code></td><td>Heatwave ground truth</td></tr>
+</tbody></table></div></details></div>
+<div><h3>Next phase</h3><ul>
+<li>Chance of heavy rain and heatwave 1 to 15 days ahead from the open ECMWF AIFS ensemble, and Google WeatherNext where access is granted, scored with the Brier skill score and reliability diagrams.</li>
+<li>A humid-heat index from ERA5-Land dew point, for the coastal days the dry-heat rule misses.</li>
+<li>Flood susceptibility with Random Forest and XGBoost under spatially blocked cross-validation.</li>
+<li>An aquaculture mask for the 24 Parganas, drought indices, and cyclone exposure from IBTrACS tracks.</li>
+</ul>
+<h3 style="margin-top:22px">Known limits</h3><ul>
+<li>IMD's heatwave rule is defined for stations; here it runs on 1° cells without the two-station requirement, and it ignores humidity.</li>
+<li>Radar change detection misses water under crops, mangroves and buildings.</li>
+</ul></div>
+</div></div></section>
+<footer class="band" style="padding-block:24px"><div class="wrap"><span>Anshul Gupta · student research project, IIT Kharagpur · <a href="https://github.com/greatestansh/Baywatch">Code on GitHub</a></span><span>Data: Copernicus (ESA), ECMWF, JRC, WorldPop, FAO, Natural Earth; ground truth and Amphan track: India Meteorological Department.</span></div></footer>
 
 <script>
 {
-const APP_URL = 'https://kgp-d-517015.projects.earthengine.app/view/...';
+const APP_URL = '';   /* your published Earth Engine app link, e.g. https://kgp-d-517015.projects.earthengine.app/view/baywatch */
 const CODE_URL = 'https://github.com/greatestansh/Baywatch';
-const AUTHOR = 'Anshul Gupta';
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const L = document.getElementById('links');
-L.innerHTML = [APP_URL && `<a href="${esc(APP_URL)}">Open the live map</a>`, CODE_URL && `<a href="${esc(CODE_URL)}">Read the code</a>`].filter(Boolean).join('');
-if (!L.innerHTML) L.remove();
-if (AUTHOR) document.getElementById('byline').textContent = AUTHOR + ' · student research project, IIT Kharagpur';
+const $ = id => document.getElementById(id);
+const run = (n, f) => { try { f(); } catch (e) { console.error('BayWatch ' + n, e); } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const sg = (v, d = 1) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const sgn = (v, d = 1) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(d);
+const r10 = v => fmt(Math.round(v / 10) * 10);
+const press = (box, btn) => { for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === btn)); };
+const day = i => new Date(2024, 3, 1 + i);
+const dstr = (i, o = {day: 'numeric', month: 'short'}) => day(i).toLocaleDateString('en-GB', o);
 
-/* paddy rows and flood patches in the scene */
-const rows = document.getElementById('rows'), fl = document.getElementById('flood');
-let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-let r = '';
-for (let i = 0; i < 9; i++) { const y = 262 + i * 18, h = 9 + i * 1.2; r += `<path d="M0 ${y} L${700 + i * 9} ${y + 4} L${700 + i * 9} ${y + h} L0 ${y + h - 4}z" fill="var(${i % 2 ? '--land1' : '--land2'})" opacity="${.75 + i * .025}"/>`; }
-rows.innerHTML = r;
-let f = '';
-for (let i = 0; i < 14; i++) { const x = 470 + rnd() * 280, y = 284 + rnd() * 110, w = 40 + rnd() * 70, h = 7 + rnd() * 8; f += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${w.toFixed(0)}" ry="${h.toFixed(0)}" fill="var(--flood)" opacity=".85"/><path d="M${(x - w * .5).toFixed(0)} ${(y - 1).toFixed(0)} h${(w * .45).toFixed(0)}" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`; }
-fl.innerHTML = f;
-
-/* radar before / after tiles */
-const N = 10, cells = [];
-for (let i = 0; i < N * N; i++) { const x = i % N, y = Math.floor(i / N); cells.push({x, y, b: 55 + rnd() * 40, flood: (x - 6) ** 2 + (y - 6) ** 2 < 9 + rnd() * 6}); }
-const tile = (fn, cap) => `<figure><svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges">${cells.map(c => `<rect x="${c.x}" y="${c.y}" width="1" height="1" fill="${fn(c)}"/>`).join('')}</svg><figcaption>${cap}</figcaption></figure>`;
-const grey = v => `rgb(${v},${v},${v + 4})`;
-document.getElementById('tiles').innerHTML =
-  tile(c => grey(Math.round(c.b * 1.6)), 'Before: land returns a speckled grey') +
-  tile(c => c.flood ? grey(Math.round(18 + c.b * .2)) : grey(Math.round(c.b * 1.6)), 'After: flooded ground turns near-black') +
-  tile(c => c.flood ? 'var(--flood)' : 'var(--line)', 'Change map: new water flagged');
-
-/* districts */
-const D = [['Purba Medinipur',1095.48,268122],['South 24 Parganas',337.37,54834],['North 24 Parganas',318.27,62962],['Paschim Medinipur',292.5,34392],['Haora',127.53,23406],['Hugli',54.87,4054],['Nadia',1.07,57],['Kolkata',0.97,191]];
-const mx = D[0][1];
-document.getElementById('districts').innerHTML = `<div class="row rowhead"><span>District</span><span></span><span class="v">km²</span><span class="p">Residents</span></div>` +
-  D.map(d => `<div class="row"><span>${d[0]}</span><span><span class="bar" style="display:block;width:${Math.max(d[1] / mx * 100, .6)}%"></span></span><span class="v num">${d[1].toLocaleString('en-US', {maximumFractionDigits: 0})}</span><span class="p num">${d[2].toLocaleString('en-US')}</span></div>`).join('');
-
-/* threshold trade-off */
-const T = [['−2 / −18 dB',2228,.667,.471,.552,1],['−3 / −18 dB',1658,.747,.374,.498],['−3 / −20 dB',1204,.857,.294,.437],['−3 / −22 dB',756,.913,.19,.315],['−4 / −22 dB',674,.91,.177,.296],['−5 / −22 dB',597,.923,.162,.276]];
-const m = v => `<span class="num">${v.toFixed(2)}</span><span class="meter"><i style="width:${v * 100}%"></i></span>`;
-document.getElementById('thr').innerHTML = T.map(t => `<tr class="${t[5] ? 'pick' : ''}"><td>${t[0]}${t[5] ? ' (chosen)' : ''}</td><td class="r">${t[1].toLocaleString('en-US')} km²</td><td class="r">${m(t[2])}</td><td class="r">${m(t[3])}</td><td class="r">${t[4].toFixed(2)}</td></tr>`).join('');
-
-/* calibration table */
-const C = [['Probability of detection','0.61','0.53'],['False alarm ratio','0.48','0.40'],['Critical success index','0.39','0.39'],['Heidke skill score','0.54','0.55'],['Frequency bias (1 is ideal)','1.18','0.89'],['Severe: false alarm ratio','0.83','0.52'],['Severe: frequency bias','3.11','0.85'],['Severe: critical success index','0.14','0.28'],['Tmax mean bias','−0.89 °C','0.00 °C'],['Tmax RMSE','1.86 °C','1.21 °C'],['Tmax correlation','0.89','0.93']];
-document.getElementById('cal').innerHTML = C.map(c => `<tr><td>${c[0]}</td><td class="r">${c[1]}</td><td class="r"><b>${c[2]}</b></td></tr>`).join('');
-
-/* heatwave time series: cells (of 67) in heatwave per day, 1 Apr to 30 Jun 2024 */
+const COAST = {"India":[[[88.847,23.024],[88.84,22.996],[88.84,22.975],[88.843,22.965],[88.872,22.926],[88.894,22.879],[88.905,22.867],[88.933,22.859],[88.944,22.849],[88.948,22.835],[88.937,22.783],[88.908,22.741],[88.926,22.682],[88.93,22.658],[88.951,22.612],[88.955,22.585],[88.951,22.562],[88.926,22.548],[88.959,22.536],[88.969,22.528],[88.98,22.491],[88.998,22.452],[89.002,22.42],[88.991,22.406],[88.991,22.388],[89.005,22.322],[89.023,22.295],[89.009,22.286],[89.02,22.264],[89.063,22.212],[89.077,22.175],[89.077,22.151],[89.059,22.131],[89.045,22.138],[89.049,22.123],[89.038,22.085],[89.056,22.031],[89.067,21.967],[89.059,21.939],[89.038,21.925],[89.023,21.932],[89.013,21.93],[89.009,21.92],[89.009,21.905],[88.959,21.933],[88.944,21.939],[88.937,21.949],[88.93,21.986],[88.915,21.986],[88.905,21.969],[88.923,21.927],[88.969,21.905],[88.995,21.885],[89.016,21.854],[89.031,21.77],[89.045,21.733],[89.067,21.709],[89.085,21.675],[89.088,21.633],[89.081,21.618],[89.063,21.609],[89.052,21.609],[89.038,21.619],[89.034,21.633],[89.027,21.624],[89.02,21.606],[89.002,21.604],[88.977,21.616],[88.933,21.645],[88.89,21.653],[88.883,21.672],[88.872,21.749],[88.865,21.766],[88.858,21.766],[88.854,21.749],[88.84,21.716],[88.843,21.684],[88.861,21.653],[88.858,21.636],[88.843,21.623],[88.825,21.618],[88.807,21.623],[88.797,21.64],[88.818,21.658],[88.818,21.675],[88.811,21.692],[88.8,21.662],[88.782,21.657],[88.775,21.633],[88.797,21.584],[88.789,21.569],[88.761,21.555],[88.728,21.56],[88.707,21.579],[88.721,21.609],[88.689,21.679],[88.685,21.697],[88.703,21.81],[88.696,21.841],[88.714,21.898],[88.717,21.952],[88.721,21.966],[88.757,21.999],[88.764,22.018],[88.753,22.038],[88.717,22.058],[88.71,22.072],[88.714,22.087],[88.764,22.131],[88.743,22.129],[88.728,22.121],[88.714,22.109],[88.696,22.082],[88.692,22.065],[88.699,22.053],[88.717,22.048],[88.732,22.036],[88.725,22.013],[88.689,21.945],[88.678,21.937],[88.667,21.945],[88.656,21.94],[88.642,21.94],[88.631,21.945],[88.627,21.955],[88.627,21.971],[88.653,22.018],[88.653,22.031],[88.645,22.075],[88.638,22.097],[88.638,22.109],[88.656,22.151],[88.674,22.161],[88.681,22.185],[88.681,22.204],[88.66,22.205],[88.656,22.183],[88.645,22.168],[88.645,22.163],[88.635,22.145],[88.631,22.126],[88.62,22.116],[88.617,22.102],[88.627,22.048],[88.62,22.03],[88.602,22.006],[88.599,21.991],[88.599,21.93],[88.566,21.851],[88.566,21.766],[88.606,21.778],[88.624,21.778],[88.631,21.749],[88.631,21.733],[88.624,21.711],[88.613,21.697],[88.599,21.706],[88.591,21.706],[88.599,21.638],[88.595,21.613],[88.577,21.623],[88.577,21.572],[88.573,21.559],[88.559,21.555],[88.545,21.562],[88.537,21.576],[88.53,21.564],[88.53,21.554],[88.534,21.543],[88.545,21.533],[88.512,21.525],[88.494,21.535],[88.487,21.557],[88.494,21.582],[88.509,21.594],[88.512,21.601],[88.519,21.64],[88.53,21.658],[88.509,21.712],[88.505,21.741],[88.512,21.763],[88.534,21.795],[88.53,21.824],[88.516,21.851],[88.494,21.876],[88.516,21.917],[88.516,21.937],[88.494,21.952],[88.501,21.933],[88.48,21.91],[88.473,21.89],[88.476,21.871],[88.491,21.837],[88.494,21.805],[88.48,21.805],[88.473,21.802],[88.469,21.776],[88.458,21.76],[88.451,21.722],[88.455,21.706],[88.473,21.663],[88.469,21.645],[88.455,21.624],[88.44,21.616],[88.426,21.611],[88.408,21.599],[88.393,21.601],[88.383,21.631],[88.383,21.672],[88.393,21.699],[88.357,21.685],[88.347,21.689],[88.339,21.697],[88.332,21.719],[88.325,21.711],[88.325,21.702],[88.329,21.69],[88.347,21.67],[88.35,21.662],[88.35,21.65],[88.336,21.616],[88.321,21.606],[88.311,21.611],[88.303,21.633],[88.303,21.744],[88.3,21.765],[88.275,21.798],[88.26,21.798],[88.264,21.775],[88.296,21.677],[88.296,21.653],[88.282,21.609],[88.3,21.589],[88.307,21.572],[88.278,21.555],[88.253,21.555],[88.249,21.559],[88.239,21.603],[88.224,21.613],[88.21,21.603],[88.188,21.641],[88.181,21.665],[88.181,21.685],[88.203,21.724],[88.21,21.748],[88.203,21.775],[88.21,21.788],[88.203,21.805],[88.152,21.888],[88.159,21.906],[88.145,21.959],[88.149,21.976],[88.163,22.003],[88.206,22.053],[88.221,22.079],[88.199,22.168],[88.167,22.185],[88.12,22.2],[88.08,22.217],[88.077,22.241],[88.059,22.229],[88.044,22.224],[88.026,22.227],[88.008,22.241],[87.972,22.283],[87.965,22.318],[87.951,22.356],[87.947,22.394],[87.94,22.413],[87.929,22.425],[87.907,22.425],[87.907,22.418],[87.922,22.398],[87.936,22.356],[87.947,22.278],[87.965,22.244],[87.99,22.215],[88.008,22.205],[88.026,22.2],[88.059,22.199],[88.095,22.192],[88.134,22.178],[88.159,22.156],[88.174,22.118],[88.163,22.091],[88.141,22.06],[88.113,22.035],[88.084,22.021],[88.048,22.021],[88.044,22.018],[88.044,22.006],[88.051,21.986],[88.048,21.976],[88.033,21.957],[87.983,21.854],[87.958,21.829],[87.947,21.825],[87.9,21.795],[87.893,21.775],[87.868,21.751],[87.835,21.729],[87.756,21.692],[87.702,21.655],[87.684,21.65],[87.623,21.65],[87.479,21.614],[87.342,21.562],[87.292,21.554],[87.256,21.562],[87.25,21.559],[87.25,23.05],[88.849,23.05],[88.847,23.024]],[[88.89,21.589],[88.912,21.567],[88.915,21.548],[88.908,21.53],[88.879,21.53],[88.861,21.523],[88.84,21.532],[88.829,21.577],[88.84,21.614],[88.872,21.596],[88.89,21.589]],[[88.091,21.809],[88.12,21.859],[88.145,21.869],[88.167,21.765],[88.163,21.706],[88.134,21.685],[88.145,21.658],[88.145,21.643],[88.138,21.63],[88.131,21.626],[88.091,21.636],[88.062,21.636],[88.051,21.641],[88.041,21.668],[88.051,21.706],[88.091,21.809]],[[88.649,21.927],[88.663,21.922],[88.671,21.908],[88.667,21.89],[88.649,21.842],[88.645,21.788],[88.591,21.805],[88.584,21.836],[88.599,21.869],[88.617,21.898],[88.635,21.922],[88.649,21.927]],[[88.073,21.858],[88.069,21.874],[88.084,21.922],[88.095,21.939],[88.105,21.947],[88.12,21.945],[88.134,21.92],[88.123,21.888],[88.105,21.861],[88.08,21.849],[88.073,21.858]]],"Bangladesh":[[[89.15,21.788],[89.121,21.802],[89.106,21.815],[89.077,21.915],[89.092,21.977],[89.092,22.001],[89.085,22.021],[89.063,22.05],[89.056,22.065],[89.063,22.111],[89.059,22.131],[89.077,22.151],[89.077,22.175],[89.063,22.212],[89.02,22.264],[89.009,22.286],[89.023,22.295],[89.005,22.322],[88.991,22.388],[88.991,22.406],[89.002,22.42],[88.998,22.452],[88.98,22.491],[88.969,22.528],[88.959,22.536],[88.926,22.548],[88.951,22.562],[88.955,22.585],[88.951,22.612],[88.93,22.658],[88.926,22.682],[88.908,22.741],[88.937,22.783],[88.948,22.835],[88.944,22.849],[88.933,22.859],[88.905,22.867],[88.894,22.879],[88.872,22.926],[88.843,22.965],[88.84,22.975],[88.84,22.996],[88.847,23.024],[88.849,23.05],[89.15,23.05],[89.15,21.788]],[[89.139,21.766],[89.146,21.739],[89.131,21.722],[89.103,21.736],[89.052,21.793],[89.059,21.803],[89.063,21.841],[89.052,21.874],[89.052,21.89],[89.045,21.908],[89.045,21.917],[89.056,21.918],[89.067,21.91],[89.081,21.824],[89.092,21.793],[89.117,21.782],[89.139,21.766]]]};
+const PTS = [88.601,22.891,0,87.412,22.89,0,87.943,21.992,0,87.673,22.83,0,88.534,22.852,0,87.571,22.191,0,88.29,22.805,0,87.592,22.133,0,88.304,21.681,0,87.508,22.285,1,87.402,22.641,0,87.893,22.689,0,87.922,22.899,0,88.075,22.712,0,87.51,22.832,0,87.87,22.49,0,88.912,22.033,0,87.585,22.16,1,88.333,22.643,0,87.873,22.526,0,87.98,22.083,0,88.9,22.12,0,88.849,22.578,0,87.708,22.534,0,88.055,22.339,0,87.932,22.787,0,87.624,22.764,0,87.767,22.74,0,87.589,22.301,0,88.926,22.623,0,87.859,22.049,0,87.663,22.002,1,88.363,22.877,0,88.268,22.52,0,87.56,22.221,0,88.318,22.577,0,87.821,22.809,0,88.573,21.657,0,88.377,22.596,0,88.045,22.307,0,88.558,22.207,0,88.581,22.438,0,87.824,22.047,1,88.396,21.646,0,88.815,22.719,0,88.909,22.641,0,88.39,22.774,0,88.109,22.394,0,87.514,22.632,0,88.99,22.567,0,88.08,22.88,0,87.885,21.859,0,88.867,22.449,0,87.986,22.755,0,87.448,22.66,0,87.504,22.312,1,87.999,22.635,0,87.523,22.87,0,87.522,22.257,1,88.611,21.841,0,88.608,22.496,0,87.784,22.527,0,87.674,22.707,0,87.728,22.791,0,88.58,22.271,0,88.08,22.155,0,88.414,22.859,0,87.932,22.725,0,87.626,22.327,0,87.904,22.454,0,88.315,22.775,0,87.777,22.401,0,87.553,22.534,0,88.865,22.319,0,88.176,22.446,0,88.16,22.747,0,87.872,22.265,0,87.795,22.376,0,88.655,22.571,0,87.618,22.894,0,87.671,22.723,0,88.852,22.343,0,88.594,21.67,0,88.073,22.84,0,87.642,21.829,0,87.714,22.346,0,88.81,22.193,0,87.912,22.586,0,87.513,21.927,0,87.797,22.037,1,87.882,22.734,1,87.725,22.256,0,88.661,22.645,0,88.859,22.498,0,87.556,22.404,0,88.726,22.271,0,87.533,22.574,0,87.602,22.335,0,87.485,22.858,0,88.36,22.578,0,87.934,22.88,0,88.4,21.656,0,87.738,22.594,0,87.416,22.354,1,87.625,22.48,1,87.493,22.322,1,87.505,22.166,1,88.464,22.499,0,88.779,22.36,0,87.7,22.367,0,87.691,22.833,0,87.575,22.745,0,87.862,22.693,1,88.225,22.485,0,87.799,22.013,1,88.176,22.703,0,88.802,22.692,0,87.511,22.184,1,87.7,22.207,0,87.66,22.758,0,88.338,22.668,0,88.444,22.685,0,87.876,21.772,1,88.024,22.194,0,87.412,22.653,0,88.049,22.316,0,88.153,22.844,0,88.446,21.657,0,88.164,22.383,1,88.778,22.346,0,87.551,22.471,0,87.946,22.054,0,88.073,22.331,0,87.674,22.887,0,88.571,22.042,0,87.884,22.518,0,88.531,21.867,0,87.929,22.311,0,88.571,22.582,0,87.509,22.529,0,88.259,22.773,0,87.725,22.657,0,87.515,22.897,0,87.99,22.674,0,88.531,21.998,0,87.923,22.166,1,88.221,22.838,0,88.703,22.372,0,88.821,22.372,0,87.668,22.631,0,87.565,22.584,0,87.937,22.765,0,88.205,22.857,0,87.494,22.864,0,88.048,21.705,0,88.866,22.47,0,88.556,22.025,0,87.595,22.858,0,87.675,22.722,0,87.532,22.636,0,87.579,22.351,0,88.248,22.424,0,88.257,22.488,0,87.62,22.733,0,87.593,22.858,0,88.053,22.644,0,88.594,22.559,0,87.59,21.857,0,88.328,22.789,0,88.112,22.542,0,88.95,22.418,0,87.409,22.264,1,88.068,22.244,0,88.004,22.207,0,88.231,22.593,0,87.855,22.8,0,88.026,22.509,0,87.511,22.712,0,88.059,22.242,0,87.757,22.833,0,87.793,22.221,0,88.976,22.385,0,87.466,22.544,0,88.166,22.644,0,88.54,22.85,0,87.74,22.883,1,87.956,22.525,0,88.069,22.673,0,87.911,22.794,0,88.969,22.363,0,88.594,22.023,0,87.487,21.949,0,87.866,22.641,0,88.482,22.889,0,88.951,22.406,0,88.889,21.567,0,87.76,22.496,0,88.828,22.312,0,87.926,22.384,0,88.043,22.514,0,87.898,22.726,0,87.885,22.145,0,88.558,21.889,0,88.233,22.411,1,87.434,22.685,0,87.8,22.821,0,88.736,22.438,0,87.483,22.721,0,87.87,22.714,0,88.825,22.66,0,87.847,22.648,0,87.918,22.812,0,88.855,22.596,0,88.176,22.729,0,88.802,22.13,0,87.679,22.887,0,87.467,22.022,0,88.716,22.479,0,87.426,22.684,0,87.784,22.224,0,88.268,21.606,0,88.141,22.786,0,88.518,22.558,0,88.088,22.673,1,87.96,22.432,0,87.914,22.211,0,87.623,22.868,0,88.837,22.439,0,88.051,22.685,0,88.299,22.581,0,88.838,22.704,0,87.73,22.71,0,88.97,22.215,0,87.784,21.996,0,87.7,22.755,1,88.543,21.662,0,88.05,22.546,0,88.171,22.671,0,88.402,22.89,0,88.302,22.483,0,88.888,22.339,0,88.963,22.453,0,87.919,22.84,0,88.588,21.978,0,88.137,22.538,0,88.031,22.38,0,88.18,22.611,0,87.46,22.816,0,88.841,22.206,0,87.713,21.902,1,88.847,22.347,0,88.013,22.151,1,87.469,22.744,0,87.566,22.158,1,88.937,22.634,0,87.904,22.802,0,87.986,22.411,0,88.561,22.56,0,87.793,22.253,0,87.864,22.127,0,87.656,22.229,1,87.611,21.874,0,87.769,22.186,0,87.54,22.895,0,87.961,22.362,1,87.89,22.384,0,87.46,22.426,0,87.99,22.06,1,88.474,21.807,0,87.653,22.082,0,88.885,22.425,0,88.786,22.419,0,87.458,22.873,0,88.831,22.162,0,87.741,22.035,1,88.334,22.607,0,88.152,22.552,0,87.583,22.786,0,87.766,22.477,0,88.912,22.297,0,88.781,22.153,0,87.963,22.453,0,87.509,22.419,0,87.436,22.734,0,88.981,22.361,0,88.259,22.701,0,87.558,22.223,0,88.779,22.69,0,87.788,22.735,0,88.919,22.488,0,87.886,22.162,0,88.834,22.174,0,87.695,22.893,0,87.807,22.547,0,87.494,21.924,0,87.959,22.035,1,88.71,22.176,0,88.369,22.718,0,87.801,22.742,0,87.782,22.759,0,88.079,21.659,0,88.339,21.643,0,88.581,21.907,0,87.45,22.12,0,88.135,22.606,0,87.757,22.812,0,88.674,22.22,0,88.035,22.299,0,87.531,22.727,0,88.104,22.641,0,87.72,22.287,0,87.807,22.328,0,87.724,22.835,0,87.611,22.716,0,87.808,22.761,0,88.723,22.449,1,87.591,22.561,0,87.451,22.878,0,87.514,22.237,1,87.707,21.885,0,87.866,21.983,0,88.01,22.629,0,88.071,22.321,0,88.515,21.854,0,88.767,22.042,0,88.06,22.467,0,88.082,22.571,0,88.03,22.378,0,88.581,22.416,0,88.022,22.546,0,88.156,22.601,0,88.116,22.74,0,87.531,22.781,0,88.155,22.447,0,87.501,22.758,0,87.947,22.61,0,87.934,22.421,0,88.937,22.395,0,87.803,22.554,0,87.864,22.738,0,88.911,22.348,0,88.586,21.932,0,88.584,22.873,0,88.332,22.766,0,88.817,22.396,0,87.483,22.75,0,88.167,22.844,0,87.676,22.668,0,88.207,22.5,0,88.868,22.413,0,87.861,21.789,0,88.662,22.329,0,87.82,22.201,0,87.453,22.166,0,87.762,22.199,0,87.498,22.194,0,88.413,21.641,0,87.47,22.743,0,87.464,22.504,0,87.794,22.873,0,88.325,22.656,0,87.452,22.28,0,87.878,22.697,0,88.817,22.552,0,87.933,22.531,0,88.623,22.858,0,88.888,22.273,0,87.502,22.421,0,88.689,21.963,0,87.439,22.839,0,87.783,22.823,0,88.75,22.298,0,87.63,22.539,0,88.834,22.317,0,87.727,22.719,0,87.668,22.66,0,88.046,22.455,0,88.247,22.854,0,87.677,22.72,0,88.381,21.742,1,87.945,22.416,0,88.124,22.423,0,87.829,22.809,1,88.041,22.358,0,88.367,22.674,0,87.831,22.79,0,88.643,22.444,1,88.278,22.583,0,88.012,22.776,0,88.211,22.771,0,88.204,22.661,0,87.935,22.096,0,87.463,22.721,0,88.045,22.566,0,87.542,22.009,0,87.948,22.115,0,88.119,22.816,0,88.005,22.76,0,87.554,22.265,0,88.387,22.814,0,88.944,22.433,0,87.655,22.777,0,88.807,22.292,0,87.886,22.741,0,87.727,22.588,0,88.893,22.4,0,87.502,22.889,0,88.177,22.638,0,88.327,22.747,0,88.051,22.591,0,88.401,22.818,0,88.536,21.839,0,87.703,22.11,0,88.387,22.827,0,88.453,22.782,0,88.606,22.343,0,87.643,21.844,0,88.061,22.535,0,87.409,21.626,0,88.78,22.173,0,87.59,22.671,0,88.703,22.372,0,88.476,22.713,0,87.822,22.736,0,88.215,22.831,0,88.307,22.742,0,87.482,21.955,1,87.641,22.641,1,88.792,22.313,0,87.627,22.488,1,87.499,22.155,0,87.831,22.429,0,87.846,22.762,0,88.903,22.637,0,87.837,22.568,0,87.569,21.988,0,87.51,22.163,0,87.743,22.826,0,87.56,22.776,0,88.724,21.878,0,88.927,22.266,0,87.504,21.998,1,87.919,22.682,0,87.95,21.864,0,88.287,22.461,0,87.538,21.956,0,87.769,22.275,0,87.779,22.632,0,88.729,22.698,0,87.408,22.353,1,87.6,22.601,0,87.528,22.671,1,87.767,22.424,1,87.908,22.393,0,87.807,22.838,0,87.739,21.924,1,87.706,22.548,0,87.844,22.66,0,88.042,22.678,1,87.516,22.335,1,88.274,22.651,0,88.183,22.419,0,88.428,22.844,0,87.461,22.892,0,88.452,21.814,0,88.82,22.705,0,88.072,21.683,0,88.076,22.877,0,88.214,22.828,0,88.259,22.723,0,87.496,22.332,1,88.564,21.991,0,87.931,22.764,0,88.131,22.76,0,87.785,22.415,0,88.981,22.117,0,88.539,22.235,0,88.959,22.285,0,88.094,22.665,0,88.691,22.171,0,88.592,22.449,0,87.684,22.759,0,88.715,22.35,0,88.173,22.815,0,88.081,22.848,0,88.468,22.837,0,88.738,22.539,0,87.719,22.695,0,87.71,22.016,0,87.794,22.836,0,87.869,22.469,0,87.789,22.572,0,88.993,22.628,0,87.848,22.791,0,88.297,22.624,0,88.23,22.488,0,87.671,22.058,0,87.541,21.856,0,88.718,22.236,0,87.617,22.595,0,87.509,22.008,3,87.878,22.08,3,87.808,21.982,3,87.875,21.928,3,88.435,22.794,2,87.677,22.228,2,88.047,22.663,3,87.822,21.929,3,87.663,22.131,3,88.053,22.582,3,87.872,21.907,3,87.767,22.06,3,88.936,22.407,3,88.923,22.542,3,87.686,22.188,2,87.868,22.258,2,87.663,22.118,3,87.805,21.982,3,87.604,22.124,3,87.659,21.922,3,87.834,22.067,2,87.643,22.214,3,88.781,22.652,2,87.933,21.926,3,87.858,22.54,2,88.965,22.305,2,87.577,21.985,3,88.873,22.265,2,87.569,22.167,3,87.405,22.752,2,87.655,21.917,3,87.997,22.506,3,87.788,22.586,2,87.871,22.884,2,87.586,21.849,3,88.808,22.351,2,87.674,22.271,3,87.939,22.039,3,87.435,22.34,3,87.534,22.051,3,88.845,22.458,3,87.808,22.036,3,87.731,21.983,3,87.533,22.592,2,87.823,22.758,2,87.815,22.143,3,88.858,22.471,2,87.739,22.496,2,87.856,21.862,3,88.013,22.143,3,87.929,21.84,2,88.73,22.356,2,87.679,22.017,3,88.856,22.225,2,87.593,21.924,3,87.76,22.088,2,88.952,22.259,2,87.843,22.107,3,87.802,22.434,2,87.963,22.153,3,87.547,21.926,3,88.938,22.467,3,87.832,21.979,2,88.853,22.373,3,88.515,21.99,2,87.648,22.581,2,87.526,22.49,3,87.502,22.083,3,87.479,22.588,2,87.527,22.625,2,88.102,22.623,2,88.006,22.168,3,87.647,21.976,3,88.527,22.499,2,88.041,22.538,2,88.817,22.498,3,87.604,21.91,2,87.701,22.589,2,87.906,21.905,3,87.658,22.033,3,87.859,21.897,3,87.685,22.505,3,87.623,22.517,2,87.653,22.044,3,88.011,22.834,3,87.82,22.521,2,88.297,21.657,2,88.755,22.121,2,87.807,22.683,3,87.852,21.905,3,87.674,22.1,3,87.756,21.984,3,87.596,22.16,2,87.65,22.008,3,87.802,22.454,3,87.875,21.974,3,88.011,22.31,3,87.536,22.387,3,87.501,21.996,3,88.025,22.828,2,88.711,22.331,2,87.772,22.487,2,87.771,22.51,3,88.693,22.275,3,87.85,22.025,3,88.047,22.661,3,87.776,22.312,3,87.783,22.026,3,87.568,22.456,3,87.792,22.274,3,88.441,22.817,2,88.744,22.501,3,88.455,21.767,2,87.887,21.934,3,88.697,22.354,2,88.686,22.221,2,87.765,22.069,3,88.162,22.88,2,88.133,22.498,2,88.183,22.409,3,87.779,22.409,3,87.826,21.984,3,87.745,21.959,3,88.935,22.463,2,88.034,22.167,3,88.05,22.52,2,87.874,22.252,2,88.537,21.982,3,87.525,22.081,3,87.785,21.986,3,87.654,22.481,2,87.897,22.188,2,87.52,22.059,3,87.792,21.965,3,87.575,22.123,3,87.804,22.32,2,87.553,22.349,3,87.592,22.114,3,87.907,22.074,3,88.131,22.371,3,88.959,22.322,2,88.873,22.462,3,87.783,22.116,2,87.982,22.18,3,87.627,21.89,3,88.357,21.73,2,87.644,22.169,3,88.045,22.604,2,87.657,22.566,2,87.779,22.412,3,87.943,22.067,3,87.904,21.957,3,88.394,21.669,3,87.416,22.899,2,88.014,22.835,2,87.632,22.607,2,87.786,21.908,3,87.622,21.865,3,87.714,22.657,2,88.073,22.363,3,87.875,21.928,3,87.52,22.367,3,87.784,22.025,3,87.921,21.928,3,87.603,21.948,3,87.937,22.159,3,88.715,22.303,2,87.847,22.008,3,88.429,21.771,3,87.772,21.939,3,88.139,22.872,2,87.818,22.646,2,87.735,22.123,3,88.01,22.399,3,88.752,22.359,2,87.658,21.924,2,87.906,21.925,3,87.633,22.066,3,87.412,22.414,2,87.528,22.287,3,88.274,21.603,3,87.866,21.858,3,87.81,22.087,3,87.964,22.397,3,87.594,22.146,3,87.938,21.905,3,87.931,21.827,2,88.655,22.151,2,88.92,22.494,2,87.868,22.154,3,88.988,22.623,2,87.929,21.832,2,87.719,22.053,3,87.531,22.08,3,88.704,22.31,3,88.987,22.301,2,87.941,21.9,3,88.075,22.455,3,87.914,22.164,3,87.551,22.507,3,87.935,22.228,3,88.067,22.463,2,87.768,22.596,3,87.832,22.512,2,87.898,21.932,3,88.863,22.425,3,87.575,22.075,3,87.642,21.986,3,87.639,22.016,3,87.822,22.014,3,87.697,21.927,3,87.601,22.137,3,87.842,22.515,2,88.376,21.782,3,88.859,22.521,2,88.952,22.215,3,87.595,21.94,3,87.773,22.096,3,87.734,21.971,3,87.864,22.304,2,87.942,22.022,3,87.716,22.477,3,87.652,22.09,3,87.875,22.699,2,87.918,21.907,3,87.673,21.968,3,87.824,22.568,2,88.137,22.789,2,87.559,22.611,2,88.333,22.807,2,87.787,22.625,2,87.6,21.895,3,87.916,22.1,3,87.663,21.985,3,87.841,21.951,3,87.696,22.043,3,87.567,22.591,2,87.852,21.98,3,88.764,22.648,2,87.846,22.424,3,87.98,22.16,3,87.815,22.743,3,87.609,22.09,3,87.626,21.891,3,87.674,22.178,2,87.631,21.925,3,87.74,22.166,3,88.954,22.263,2,88.847,22.489,3,87.675,22.12,3,87.427,22.46,2,87.967,22.057,3,87.578,22.639,2,87.998,22.382,3,87.786,21.932,3,87.695,22.579,2,88.509,22.52,3,87.967,22.301,3,87.69,22.0,3,87.622,22.514,2,87.841,22.029,2,88.487,22.837,3,87.518,22.371,3,88.043,22.273,3,87.919,22.162,3,87.865,21.925,3,88.012,22.127,3,88.301,21.665,3,87.744,22.04,3,87.674,21.978,3,88.677,22.499,3,87.413,22.165,2,87.703,22.804,3,88.038,22.279,3,88.038,22.268,3,87.496,22.242,3,87.78,22.044,3,87.654,22.325,3,87.734,22.303,3,87.748,22.302,3,87.825,21.936,3,87.655,22.006,3,87.811,22.436,2,87.758,22.056,3,87.801,22.441,3,88.728,22.35,3,87.95,21.952,3,87.891,21.926,3,87.616,22.542,2,87.88,22.274,3,87.806,22.437,3,87.564,21.879,3,88.644,22.218,2,87.653,22.137,3,87.939,22.154,3,87.927,22.08,3,87.993,21.986,3,87.879,21.882,3,87.714,22.795,2,88.034,22.424,2,87.604,22.204,3,87.822,21.926,3,87.718,22.06,3,87.821,22.466,3,88.049,22.661,3,87.748,22.03,3,88.888,22.617,2,87.705,22.063,3,87.777,22.168,2,87.723,22.471,3,87.962,22.399,3,87.997,22.614,3,87.896,22.005,3,88.604,22.049,2,88.973,22.55,2,87.702,22.634,2,87.674,22.109,3,88.868,22.513,2,88.464,21.888,2,88.53,22.881,3,87.636,22.003,3,87.829,22.626,3,88.142,22.744,2,87.576,22.084,2,87.982,22.349,3,87.656,22.702,2,87.649,22.518,3,87.981,22.691,3,88.932,22.241,3,87.935,22.06,3,87.499,21.986,3,87.491,22.74,2,87.871,22.354,2,88.014,22.19,3,87.868,22.055,3,87.756,21.949,3,87.616,22.09,3,87.78,21.987,3,88.879,22.389,2,87.662,21.979,3,87.904,22.102,3,87.808,22.653,3,87.697,22.051,3,87.833,22.391,3,87.721,22.125,3,87.82,21.927,3,87.92,21.907,3,87.754,22.343,3,87.794,21.956,3,87.593,21.939,3,87.732,22.308,3,88.822,22.537,3,87.842,22.893,3,88.276,21.591,2,87.869,22.022,3,88.403,21.627,2,87.827,22.399,2,87.706,22.518,3,87.447,22.177,3,87.647,21.911,2,88.193,22.879,2,88.828,22.503,2,88.416,21.732,3,87.648,21.975,2,87.739,22.043,3,87.753,22.726,2,88.643,22.457,2,87.634,21.908,3,87.512,22.376,2,88.553,21.999,2,87.864,22.313,3,88.793,22.209,3,87.801,22.871,2,88.956,22.262,2,87.692,22.125,3,87.697,22.362,2,87.82,21.937,3,88.798,22.587,2,87.531,22.258,3,87.962,21.973,3,88.71,22.484,3,87.598,22.614,2,87.759,22.645,3,88.909,22.552,3,88.739,22.61,3,88.874,22.415,3,88.061,22.506,2,87.752,22.06,3,88.808,22.565,2,87.496,22.014,3,87.894,22.098,3,88.156,22.331,2,87.71,22.476,3,87.6,21.932,3,88.825,22.213,2,88.831,22.236,2,87.539,22.094,3,87.906,22.456,2,87.725,22.512,2,87.853,21.975,3,87.6,21.953,3,88.93,22.562,3,87.817,22.509,3,88.709,22.388,3,87.71,22.631,2,87.904,21.959,3,87.732,22.061,3,88.451,21.86,2,87.72,22.527,2,87.958,21.922,3,88.854,22.454,3,87.758,21.904,3,87.657,22.568,3,88.911,22.36,2,88.06,22.454,3,87.795,21.99,3,87.618,22.42,3,87.896,21.948,3,87.685,21.976,3,87.777,21.97,3,87.7,22.226,3,88.862,22.528,2,88.057,22.656,3,87.868,21.93,3,87.607,22.491,3,87.775,22.024,3,87.956,22.167,3,87.775,22.062,3,87.726,22.511,2,87.611,22.121,3,88.966,22.662,3,87.973,22.311,3,87.894,21.927,3,88.446,22.831,2,87.49,22.472,3,87.853,22.535,3,88.754,22.697,2,88.872,22.493,2,87.916,21.984,3,87.967,22.309,3,87.832,21.961,3,87.703,22.796,2,87.739,21.938,2,87.875,22.065,3,88.958,22.468,2,87.91,21.95,2,87.888,22.399,2,88.025,22.187,3,87.721,21.973,3,87.817,22.428,3,87.939,22.562,3,87.975,22.34,3,87.94,21.949,3,88.035,22.809,2,88.066,22.398,2,87.704,21.943,3,88.906,22.551,3,88.913,22.459,3,87.928,22.227,3,87.638,22.517,3,87.888,21.908,3,88.052,22.346,3,88.146,22.356,3,87.822,22.318,3,87.899,22.63,3,87.464,22.425,2,88.654,22.495,2,87.752,22.076,3,87.939,21.964,3,87.523,22.474,3,88.049,22.591,3,87.962,21.89,3,87.418,22.368,3,87.868,22.228,3,87.612,21.919,3,87.712,22.325,3,87.969,22.062,3,87.825,22.01,3,87.919,22.055,3,87.453,22.175,3,88.319,22.689,3,87.497,22.084,3,87.829,22.425,3,87.745,22.043,3,87.522,22.473,3,87.678,21.98,3,87.704,22.25,3,87.779,22.434,3,87.68,21.959,3,87.886,22.383,3,88.834,22.651,3,88.695,22.34,3,88.496,22.847,3,87.66,22.093,3,87.603,22.044,3,87.854,21.858,3,87.662,22.393,2,88.033,22.605,2,87.578,21.939,3,88.063,22.621,3];
 const IMD = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,3,5,8,4,7,7,17,16,10,4,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,12,12,10,4,0,0,0,0,0,0,0,2,3,6,10,11,13,19,19,12,18,15,6,0,0,0,0,0,0,0,0,0,0,0];
 const RAW = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,4,4,1,1,1,2,5,8,11,13,14,12,3,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,16,10,2,0,0,0,0,0,0,1,5,11,11,11,14,26,24,21,15,16,15,9,0,0,0,0,0,0,0,0,0,0,0];
 const CAL = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,1,1,1,1,0,3,3,9,10,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,12,3,2,0,0,0,0,0,0,0,0,5,6,7,11,22,24,23,19,20,18,8,0,0,0,0,0,0,0,0,0,0,0];
-const S = [{n:'IMD', d:IMD, c:'var(--ink)', w:2.5}, {n:'ERA5-Land raw', d:RAW, c:'var(--s2)', w:2}, {n:'ERA5-Land calibrated', d:CAL, c:'var(--s1)', w:2, dash:'6 4'}];
-const pct = v => v / 67 * 100;
-const day = i => new Date(2024, 3, 1 + i);
-const fmt = (dt, o) => dt.toLocaleDateString('en-GB', o);
-const svg = document.getElementById('ts'), fig = document.getElementById('tsfig'), tip = document.getElementById('tip');
-let geo = null;
-const draw = () => {
-  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
-  const m = {l: 44, r: 14, t: 14, b: 34}, pw = W - m.l - m.r, ph = H - m.t - m.b;
-  const x = i => m.l + i / 90 * pw, y = v => m.t + ph - v / 40 * ph;
-  geo = {x, y, m, pw, ph};
-  let s = '';
-  for (const g of [0, 10, 20, 30, 40]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(g) + 4}" text-anchor="end" font-size="13" fill="var(--mute)">${g}%</text>`;
-  const ticks = W < 520 ? [0, 30, 61] : [0, 14, 30, 44, 61, 75];
-  for (const t of ticks) s += `<text x="${x(t)}" y="${H - 10}" text-anchor="${t ? 'middle' : 'start'}" font-size="13" fill="var(--mute)">${fmt(day(t), {day: 'numeric', month: 'short'})}</text>`;
-  for (const se of S) s += `<path d="${se.d.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(pct(v)).toFixed(1)).join('')}" fill="none" stroke="${se.c}" stroke-width="${se.w}" stroke-linejoin="round" ${se.dash ? `stroke-dasharray="${se.dash}"` : ''}/>`;
-  s += `<line id="xh" y1="${m.t}" y2="${m.t + ph}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/>`;
-  svg.innerHTML = s;
-};
-const ro = new ResizeObserver(draw); ro.observe(svg);
-const move = e => {
-  if (!geo) return;
-  const b = svg.getBoundingClientRect(), px = (e.touches ? e.touches[0].clientX : e.clientX) - b.left;
-  const i = Math.max(0, Math.min(90, Math.round((px - geo.m.l) / geo.pw * 90)));
-  const xh = svg.querySelector('#xh'); xh.setAttribute('x1', geo.x(i)); xh.setAttribute('x2', geo.x(i)); xh.setAttribute('opacity', 1);
-  tip.innerHTML = `<b>${fmt(day(i), {weekday: 'short', day: 'numeric', month: 'long'})}</b><br>` + S.map(se => `${se.n}: <b>${pct(se.d[i]).toFixed(0)}%</b> (${se.d[i]} cells)`).join('<br>');
-  tip.style.opacity = 1;
-  const tw = tip.offsetWidth, left = geo.x(i) + 12 + tw > b.width ? geo.x(i) - tw - 12 : geo.x(i) + 12;
-  tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '18px';
-};
-const out = () => { tip.style.opacity = 0; const xh = svg.querySelector('#xh'); if (xh) xh.setAttribute('opacity', 0); };
-fig.addEventListener('mousemove', move); fig.addEventListener('touchmove', move, {passive: true});
-fig.addEventListener('mouseleave', out); fig.addEventListener('touchend', out);
+
+run('links', () => {
+  $('links').innerHTML = [APP_URL && `<a href="${esc(APP_URL)}">Open the live map</a>`, CODE_URL && `<a href="${esc(CODE_URL)}">Read the code on GitHub</a>`].filter(Boolean).join('');
+});
+
+run('scene', () => {
+  let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  let h = '';
+  for (let i = 0; i < 9; i++) { const y = 262 + i * 18, t = 9 + i * 1.2; h += `<path d="M0 ${y} L${700 + i * 9} ${y + 4} L${700 + i * 9} ${y + t} L0 ${y + t - 4}z" fill="var(${i % 2 ? '--land1' : '--land2'})" opacity="${.75 + i * .025}"/>`; }
+  $('rows').innerHTML = h; h = '';
+  for (let i = 0; i < 14; i++) { const x = 470 + r() * 280, y = 284 + r() * 110, w = 40 + r() * 70, e = 7 + r() * 8; h += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${w.toFixed(0)}" ry="${e.toFixed(0)}" fill="var(--flood)" opacity=".85"/><path d="M${(x - w * .5).toFixed(0)} ${(y - 1).toFixed(0)} h${(w * .45).toFixed(0)}" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`; }
+  $('fl').innerHTML = h;
+  const box = $('scene'), hs = [...box.querySelectorAll('.hs')];
+  const place = () => {
+    const W = box.clientWidth, H = box.clientHeight, k = Math.max(W / 1200, H / 420), ox = (W - 1200 * k) / 2, oy = H - 420 * k;
+    for (const a of hs) { const w = a.offsetWidth, x = ox + a.dataset.x * k, y = oy + a.dataset.y * k; a.style.left = Math.min(Math.max(8, x - w / 2), W - w - 8) + 'px'; a.style.top = Math.min(Math.max(8, y - 20), H - 48) + 'px'; }
+  };
+  const roScene = new ResizeObserver(place); roScene.observe(box);
+});
+
+run('sim', () => {
+  const T = {
+    dry: {n: 'Dry farmland', b: [-13, 1.3], a: [-12.6, 1.3], t: 0, d: 'Rough soil and crops scatter the pulse back: mid grey in both images.'},
+    flood: {n: 'New open flood water', b: [-13, 1.3], a: [-23, 1.2], t: 1, d: 'Calm water mirrors the pulse away, so the field turns almost black.'},
+    edge: {n: 'Shallow flood edges', b: [-13, 1.3], a: [-19, 1.5], t: 1, d: 'Part water, part land: only partly darkened, so the second threshold decides.'},
+    paddy: {n: 'Flooded rice paddy', b: [-14.5, 1.2], a: [-10, 1.2], t: 1, d: 'Water under stems bounces the pulse back twice and gets brighter: invisible to a darkening rule.'},
+    pond: {n: 'Fish ponds', b: [-17.5, 1.2], a: [-23.5, 1], t: 0, d: 'Already water. Wind ruffled it in the before image, so it seems to darken: a false alarm.'},
+    wet: {n: 'Wet soil after rain', b: [-12.8, 1.2], a: [-16.8, 1.3], t: 0, d: 'Soaked but not flooded: darkens a little, enough to fool a loose threshold.'},
+    village: {n: 'Village', b: [-6.5, 1], a: [-6, 1], t: 0, d: 'Walls and roofs return strong echoes: bright in both images.'},
+    river: {n: 'River, masked', b: [-24, 1], a: [-24, 1], t: -1, d: 'Water all year, so it is removed with the permanent-water mask before scoring.'}
+  };
+  const SW = 36, SH = 20;
+  let sd = 11; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  const g = () => { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); };
+  const inE = (x, y, cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+  const kind = (x, y) => {
+    if (Math.abs(y - (3 + .42 * x + 1.2 * Math.sin(x / 4))) < 1.25) return 'river';
+    if ((x >= 2 && x <= 6 && y >= 14 && y <= 17) || (x >= 7 && x <= 10 && y >= 17 && y <= 20) || (x >= 30 && x <= 34 && y >= 2 && y <= 5)) return 'pond';
+    if (x >= 20 && x <= 25 && y >= 1 && y <= 4) return 'village';
+    if (inE(x, y, 16, 13.5, 6.5, 3)) return 'flood';
+    if (inE(x, y, 16, 13.5, 8.8, 4.1)) return 'edge';
+    if (inE(x, y, 27, 7.5, 4.6, 2.6)) return 'paddy';
+    if (x >= 1 && x <= 10 && y >= 9 && y <= 13) return 'wet';
+    return 'dry';
+  };
+  const C = [];
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const k = kind(x + .5, y + .5), t = T[k]; C.push({x, y, k, b: t.b[0] + t.b[1] * g(), a: t.a[0] + t.a[1] * g()}); }
+  const grey = db => { const v = Math.round(12 + Math.min(1, Math.max(0, (db + 27) / 22)) * 228); return `rgb(${v},${v},${Math.min(255, v + 6)})`; };
+  const FILL = {hit: 'var(--hit)', fa: 'url(#pFA)', miss: 'url(#pMiss)', dry: 'var(--dry)', perm: 'var(--perm)'};
+  const out = (c, ch, ab) => { if (c.k === 'river') return 'perm'; const f = c.a - c.b < ch && c.a < ab, t = T[c.k].t === 1; return f ? (t ? 'hit' : 'fa') : (t ? 'miss' : 'dry'); };
+  const cells = fn => C.map((c, i) => `<rect x="${c.x}" y="${c.y}" width="1.02" height="1.02" data-i="${i}" fill="${fn(c)}"/>`).join('') + `<rect class="selm" width="1" height="1" fill="none" stroke="var(--ink)" stroke-width=".16" x="-5" y="-5"/>`;
+  const sB = $('simB'), sA2 = $('simA'), sR = $('simR');
+  sB.innerHTML = cells(c => grey(c.b)); sA2.innerHTML = cells(c => grey(c.a)); sR.innerHTML = cells(() => 'var(--dry)');
+  const RB = [...sB.querySelectorAll('rect[data-i]')], RA = [...sA2.querySelectorAll('rect[data-i]')], RR = [...sR.querySelectorAll('rect[data-i]')];
+  const iC = $('sC'), iA = $('sA');
+  const PRE = [['Chosen −2 / −18', -2, -18], ['Original −3 / −20', -3, -20], ['Strict −5 / −22', -5, -22]];
+  const pre = $('simPre');
+  pre.innerHTML = PRE.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join('');
+  let sel = C.findIndex(c => c.k === 'pond' && c.x === 31 && c.y === 3);
+  const info = () => {
+    const c = C[sel], t = T[c.k], ch = +iC.value, ab = +iA.value, d = c.a - c.b, o = out(c, ch, ab);
+    const okC = d < ch, okA = c.a < ab;
+    const verdict = {hit: 'flagged, and it really is new flood water: <i class="sq" style="background:var(--hit)"></i><b>found</b>', fa: 'flagged, but it is not new flood water: <i class="sq" style="background:var(--fa)"></i><b>false alarm</b>', miss: 'not flagged, yet it really flooded: <i class="sq" style="background:var(--miss)"></i><b>missed</b>', dry: 'not flagged, and it is dry: correct', perm: 'masked as permanent water, so it is never scored'}[o];
+    $('simInfo').innerHTML = `<b>${t.n}</b> <span class="small">(pixel ${c.x + 1}, ${c.y + 1})</span><br>Before ${sg(c.b)} dB → after ${sg(c.a)} dB<br><span class="${okC ? 'ok' : 'no'}">${okC ? '✓' : '✕'} changed by ${sgn(d)} dB</span> · <span class="${okA ? 'ok' : 'no'}">${okA ? '✓' : '✕'} ended at ${sg(c.a)} dB</span><br>Result: ${verdict}.<br><span class="small">${t.d}</span>`;
+    for (const s of [sB, sA2, sR]) { const m = s.querySelector('.selm'); m.setAttribute('x', c.x); m.setAttribute('y', c.y); }
+  };
+  const upd = () => {
+    const ch = +iC.value, ab = +iA.value; let h = 0, f = 0, m = 0;
+    C.forEach((c, i) => { const o = out(c, ch, ab); RR[i].setAttribute('fill', FILL[o]); if (o === 'hit') h++; else if (o === 'fa') f++; else if (o === 'miss') m++; });
+    $('sCv').textContent = Math.abs(ch).toFixed(1) + ' dB'; $('sAv').textContent = sg(ab) + ' dB';
+    $('sH').textContent = h; $('sHt').textContent = `of ${h + m} flooded pixels found`; $('sF').textContent = f; $('sM').textContent = m;
+    const hit = PRE.findIndex(p => p[1] === ch && p[2] === ab);
+    for (const b of pre.querySelectorAll('button')) b.setAttribute('aria-pressed', String(+b.dataset.i === hit));
+    info();
+  };
+  pre.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = PRE[+b.dataset.i]; iC.value = p[1]; iA.value = p[2]; upd(); });
+  iC.addEventListener('input', upd); iA.addEventListener('input', upd);
+  for (const s of [sB, sA2, sR]) s.addEventListener('click', e => { const t = e.target.closest('rect[data-i]'); if (t) { sel = +t.dataset.i; info(); } });
+  const tabs = $('ptabs');
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press(tabs, b); $('panels').dataset.show = b.dataset.p; });
+  const TY = ['flood', 'edge', 'paddy', 'pond', 'wet', 'dry', 'village', 'river'];
+  const ty = $('types');
+  ty.innerHTML = TY.map(k => `<button data-k="${k}" aria-pressed="false"><span class="sw"><i style="background:${grey(T[k].b[0])}"></i><i style="background:${grey(T[k].a[0])}"></i></span><b>${T[k].n}</b><span>${T[k].d}</span></button>`).join('');
+  let pin = '';
+  const hl = k => { RB.forEach((n, i) => { const o = !k || C[i].k === k ? 1 : .15; n.style.opacity = o; RA[i].style.opacity = o; RR[i].style.opacity = o; }); };
+  ty.addEventListener('mouseover', e => { const b = e.target.closest('button'); if (b) hl(b.dataset.k); });
+  ty.addEventListener('mouseleave', () => hl(pin));
+  ty.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pin = pin === b.dataset.k ? '' : b.dataset.k; for (const x of ty.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.k === pin)); hl(pin); });
+  upd();
+});
+
+run('map', () => {
+  const svg = $('map'), tip = $('mapTip'), box = $('mapbox');
+  const BB = [87.3, 21.33, 89.1, 23.0], KX = Math.cos(22.2 * Math.PI / 180);
+  const zoneOf = (lo, la) => lo < 87.9 ? (la < 22.25 ? 0 : 1) : lo < 88.35 ? 2 : 3;
+  const ZN = ['Medinipur coast', 'Inland Medinipur', 'Hugli estuary', '24 Parganas and Sundarbans'];
+  const ZB = [[87.4, 21.5, 87.9, 22.25], [87.4, 22.25, 87.9, 22.9], [87.9, 21.5, 88.35, 22.9], [88.35, 21.5, 89.0, 22.9]];
+  const ZT = ['What it flags is right, but much shallow water in rice fields is missed: it scatters radar brightly instead of going dark.', 'Errors on both sides.', 'The most balanced zone.', 'Many false alarms. A working hypothesis is fish ponds and wetlands missing from the permanent-water mask; mangrove flooding is largely invisible to this method.'];
+  const pts = []; for (let i = 0; i < PTS.length; i += 3) pts.push({lo: PTS[i], la: PTS[i + 1], c: PTS[i + 2], z: zoneOf(PTS[i], PTS[i + 1])});
+  const CAT = [{n: 'Correct dry'}, {n: 'Missed flood'}, {n: 'False alarm'}, {n: 'Confirmed flood'}];
+  const ORDER = [3, 2, 1, 0];
+  const vis = [true, true, true, true]; let zs = -1, P = null, drawn = [];
+  const icon = (c, sz = 18) => { const m = sz / 2, rr = sz * .3; return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true">${c === 3 ? `<circle cx="${m}" cy="${m}" r="${rr}" fill="var(--hit)"/>` : c === 2 ? `<rect x="${m - rr}" y="${m - rr}" width="${rr * 2}" height="${rr * 2}" transform="rotate(45 ${m} ${m})" fill="var(--fa)"/>` : c === 1 ? `<circle cx="${m}" cy="${m}" r="${rr}" fill="none" stroke="var(--miss)" stroke-width="2.4"/>` : `<circle cx="${m}" cy="${m}" r="${rr * .6}" fill="var(--mute)" opacity=".55"/>`}</svg>`; };
+  const outs = $('outs');
+  outs.innerHTML = ORDER.map(c => `<button data-c="${c}" aria-pressed="true">${icon(c)}${CAT[c].n}<b>${pts.filter(p => p.c === c).length}</b></button>`).join('');
+  outs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = +b.dataset.c; vis[c] = !vis[c]; b.setAttribute('aria-pressed', String(vis[c])); draw(); });
+  const st = ZN.map((_, z) => { const q = pts.filter(p => p.z === z), fl = q.filter(p => p.c >= 2), dr = q.filter(p => p.c < 2); return {fl: fl.length, conf: fl.filter(p => p.c === 3).length, dr: dr.length, wet: dr.filter(p => p.c === 1).length}; });
+  const pc = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+  $('zones').innerHTML = ZN.map((n, z) => `<tr data-z="${z}" tabindex="0"><td><span class="zl">${'ABCD'[z]}</span>${n}</td><td class="r"><b>${pc(st[z].conf, st[z].fl)}</b><span class="small" style="display:block">of ${st[z].fl} flagged</span></td><td class="r"><b>${pc(st[z].wet, st[z].dr)}</b><span class="small" style="display:block">of ${st[z].dr} dry</span></td></tr>`).join('');
+  const setZ = z => { zs = z; for (const tr of $('zones').rows) tr.classList.toggle('on', +tr.dataset.z === z); $('zoneNote').textContent = z < 0 ? 'Flagged flood confirmed: share of points the map called flooded that Sentinel-2 saw as new water. Dry points that were water: share of points the map called dry where Sentinel-2 saw new water.' : ZN[z] + ': ' + ZT[z]; draw(); };
+  const zt = $('zones');
+  zt.addEventListener('mouseover', e => { const tr = e.target.closest('tr'); if (tr) setZ(+tr.dataset.z); });
+  zt.addEventListener('mouseleave', () => setZ(-1));
+  zt.addEventListener('focusin', e => { const tr = e.target.closest('tr'); if (tr) setZ(+tr.dataset.z); });
+  zt.addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) setZ(zs === +tr.dataset.z ? -1 : +tr.dataset.z); });
+  const TRK = [[88.1, 21.4, '14:30 IST at sea'], [88.3, 21.65, 'Landfall 15:30–17:30 IST'], [88.4, 21.9, '17:30 IST'], [88.6, 22.7, '20:30 IST, near Kolkata']];
+  const PL = [['Kolkata', 88.36, 22.57, 'l'], ['Haldia', 88.07, 22.06, 'l'], ['Digha', 87.51, 21.63, 'r'], ['Tamluk', 87.92, 22.3, 'r']];
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+    const s = Math.min(W / ((BB[2] - BB[0]) * KX), H / (BB[3] - BB[1])), ox = (W - (BB[2] - BB[0]) * KX * s) / 2, oy = (H - (BB[3] - BB[1]) * s) / 2;
+    P = (lo, la) => [ox + (lo - BB[0]) * KX * s, oy + (BB[3] - la) * s];
+    const path = rings => rings.map(rg => 'M' + rg.map(([lo, la]) => P(lo, la).map(v => v.toFixed(1)).join(' ')).join('L') + 'Z').join('');
+    const rad = Math.max(2.3, Math.min(4.2, W / 165)), small = W < 520;
+    let h = `<defs><marker id="arw" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs><rect width="${W}" height="${H}" fill="var(--seaT)"/>`;
+    h += `<path d="${path(COAST.India)}" fill="var(--landT)" stroke="var(--line)" stroke-width="1.2"/><path d="${path(COAST.Bangladesh)}" fill="var(--bgdT)" stroke="var(--line)" stroke-width="1.2"/>`;
+    const [bx, by] = P(88.93, 22.95); h += `<text x="${bx}" y="${by + 16}" text-anchor="end" font-size="13" fill="var(--mute)" paint-order="stroke" stroke="var(--bgdT)" stroke-width="4">Bangladesh</text>`;
+    const [sx2, sy2] = P(87.62, 21.45); h += `<text x="${sx2}" y="${sy2}" font-size="13" font-style="italic" fill="var(--mute)">Bay of Bengal</text>`;
+    ZB.forEach((b, z) => { const [x0, y1] = P(b[0], b[1]), [x1, y0] = P(b[2], b[3]); h += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="var(--sea)" fill-opacity="${zs === z ? .1 : 0}" stroke="var(--mute)" stroke-opacity=".7" stroke-dasharray="4 4" stroke-width="${zs === z ? 2 : 1}"/><circle cx="${x0 + 14}" cy="${y0 + 14}" r="10" fill="var(--ink)"/><text x="${x0 + 14}" y="${y0 + 18.5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--bg)">${'ABCD'[z]}</text>`; });
+    drawn = [];
+    for (const c of [0, 1, 2, 3]) {
+      if (!vis[c]) continue;
+      for (const p of pts) {
+        if (p.c !== c) continue;
+        const [x, y] = P(p.lo, p.la), op = zs >= 0 && p.z !== zs ? .15 : 1;
+        if (op === 1) drawn.push([x, y, p]);
+        h += c === 3 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="var(--hit)" stroke="var(--bg)" stroke-width=".8" opacity="${op}"/>`
+          : c === 2 ? `<rect x="${(x - rad * .85).toFixed(1)}" y="${(y - rad * .85).toFixed(1)}" width="${(rad * 1.7).toFixed(1)}" height="${(rad * 1.7).toFixed(1)}" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="var(--fa)" stroke="var(--bg)" stroke-width=".8" opacity="${op}"/>`
+          : c === 1 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="none" stroke="var(--miss)" stroke-width="1.8" opacity="${op}"/>`
+          : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(rad * .55).toFixed(1)}" fill="var(--mute)" opacity="${op * .45}"/>`;
+      }
+    }
+    for (const [n, lo, la, side] of PL) { const [x, y] = P(lo, la); h += `<rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" fill="var(--ink)"/><text x="${side === 'l' ? x - 8 : x + 8}" y="${y + 4.5}" text-anchor="${side === 'l' ? 'end' : 'start'}" font-size="13.5" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--landT)" stroke-width="4">${n}</text>`; }
+    const tp = TRK.map(t => P(t[0], t[1]));
+    h += `<polyline points="${tp.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#arw)"/>`;
+    tp.forEach((p, i) => { h += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === 1 ? 6.5 : 4}" fill="${i === 1 ? 'var(--heat)' : 'var(--ink)'}" stroke="var(--bg)" stroke-width="2"/>`; });
+    const lab = (p, t, dx, dy, a = 'start') => `<text x="${p[0] + dx}" y="${p[1] + dy}" text-anchor="${a}" font-size="13.5" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${t}</text>`;
+    h += lab(tp[1], small ? 'Landfall' : 'Amphan landfall, 20 May', 10, 18) + lab(tp[3], small ? '20:30' : '20:30 IST', 10, -6);
+    svg.innerHTML = h;
+  };
+  const roMap = new ResizeObserver(draw); roMap.observe(svg);
+  const TXT = ['Map: dry · Sentinel-2: no new water → correct', 'Map: dry · Sentinel-2: new water → missed flood', 'Map: flooded · Sentinel-2: no new water → false alarm', 'Map: flooded · Sentinel-2: new water → confirmed'];
+  const move = e => {
+    const bb = svg.getBoundingClientRect(), mx = e.clientX - bb.left, my = e.clientY - bb.top;
+    let best = null, bd = 18 * 18;
+    for (const d of drawn) { const dd = (d[0] - mx) ** 2 + (d[1] - my) ** 2; if (dd < bd) { bd = dd; best = d; } }
+    const tk = P ? TRK.map(t => [P(t[0], t[1]), t[2]]).find(([q]) => (q[0] - mx) ** 2 + (q[1] - my) ** 2 < 144) : null;
+    if (tk) tip.innerHTML = `<b>Amphan track</b><br>${tk[1]}`;
+    else if (best) tip.innerHTML = `<b>${CAT[best[2].c].n}</b><br>${TXT[best[2].c]}<br><span class="small">Zone ${'ABCD'[best[2].z]} · ${best[2].la.toFixed(3)}°N, ${best[2].lo.toFixed(3)}°E</span>`;
+    else { tip.style.opacity = 0; return; }
+    const ax = tk ? tk[0][0] : best[0], ay = tk ? tk[0][1] : best[1];
+    tip.style.opacity = 1; const tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = Math.max(4, Math.min(bb.width - tw - 4, ax + 14)) + 'px'; tip.style.top = Math.max(4, ay - th - 12 < 4 ? ay + 14 : ay - th - 12) + 'px';
+  };
+  box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move); box.addEventListener('pointerleave', () => { tip.style.opacity = 0; });
+  setZ(-1);
+});
+
+run('thr', () => {
+  const TH = ['−2 / −18 dB', '−3 / −18 dB', '−3 / −20 dB', '−3 / −22 dB', '−4 / −22 dB', '−5 / −22 dB'];
+  const AREA = [2228.1, 1658.2, 1203.8, 755.6, 674.4, 597.1];
+  const D = {
+    m: {n: 'MNDWI', dom: 10995.1, v: [[.667, .471, .552, 1335.0, 1888.2], [.747, .374, .498, 1011.3, 2019.7], [.857, .294, .437, 715.2, 2086.1], [.913, .19, .315, 435.1, 2087.0], [.91, .177, .296, 399.6, 2058.9], [.923, .162, .276, 357.4, 2032.0]]},
+    n: {n: 'NDWI', dom: 11073.4, v: [[.163, .535, .25, 1365.9, 417.2], [.177, .475, .257, 1027.6, 382.5], [.22, .437, .293, 731.0, 367.7], [.273, .331, .3, 449.3, 370.7], [.263, .302, .281, 408.4, 356.4], [.263, .277, .27, 363.1, 345.5]]}
+  };
+  const MAX = 2100; let ref = 'm', k = 0;
+  const sl = $('thr'), seg = $('refSeg'), prs = $('pr'), tip = $('prTip');
+  const drawPR = () => {
+    const W = prs.clientWidth, H = prs.clientHeight; if (!W) return;
+    const m = {l: 52, r: 16, t: 14, b: 46}, pw = W - m.l - m.r, ph = H - m.t - m.b, x = v => m.l + v * pw, y = v => m.t + (1 - v) * ph;
+    let h = '';
+    for (const t of [0, .25, .5, .75, 1]) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end" font-size="13" fill="var(--mute)">${t.toFixed(2)}</text><text x="${x(t)}" y="${H - m.b + 18}" text-anchor="middle" font-size="13" fill="var(--mute)">${t.toFixed(2)}</text>`;
+    h += `<text x="${m.l + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="13" fill="var(--mute)">Recall: share of true new water found</text><text transform="translate(14 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--mute)">Precision: share of map that is right</text>`;
+    for (const rk of ['n', 'm']) {
+      if (rk === ref) continue;
+      h += `<polyline points="${D[rk].v.map(v => x(v[1]) + ',' + y(v[0])).join(' ')}" fill="none" stroke="var(--mute)" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 4"/>`;
+      h += `<text x="${x(D[rk].v[0][1]) + 8}" y="${y(D[rk].v[0][0]) + 4}" font-size="13" fill="var(--mute)">${D[rk].n}</text>`;
+    }
+    const v = D[ref].v;
+    h += `<polyline points="${v.map(q => x(q[1]) + ',' + y(q[0])).join(' ')}" fill="none" stroke="var(--sea)" stroke-width="2"/>`;
+    v.forEach((q, i) => { h += `<circle cx="${x(q[1])}" cy="${y(q[0])}" r="${i === k ? 8 : 4.5}" fill="${i === k ? 'var(--heat)' : 'var(--sea)'}" stroke="var(--card)" stroke-width="2" data-i="${i}"/>`; });
+    const q = v[k], lx = x(q[1]), ly = y(q[0]);
+    h += `<text x="${lx + (lx > W - 130 ? -12 : 12)}" y="${ly - 12}" text-anchor="${lx > W - 130 ? 'end' : 'start'}" font-size="13.5" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="4">${TH[k]}</text>`;
+    prs.innerHTML = h;
+  };
+  const roPR = new ResizeObserver(drawPR); roPR.observe(prs);
+  const upd = () => {
+    const d = D[ref], v = d.v[k], [P, R, F, M, T] = v, Hh = P * M, Fa = M - Hh, Mi = Math.max(0, T - Hh);
+    $('thrV').textContent = TH[k] + (k === 0 ? ' (chosen)' : '');
+    $('roA').textContent = fmt(AREA[k]) + ' km²'; $('roP').textContent = P.toFixed(2); $('roR').textContent = R.toFixed(2); $('roF').textContent = F.toFixed(2);
+    $('b1h').style.width = Hh / MAX * 100 + '%'; $('b1f').style.width = Fa / MAX * 100 + '%'; $('b2h').style.width = Hh / MAX * 100 + '%'; $('b2m').style.width = Mi / MAX * 100 + '%';
+    $('kH').textContent = r10(Hh) + ' km²'; $('kF').textContent = r10(Fa) + ' km²'; $('kM').textContent = r10(Mi) + ' km²';
+    $('thrTxt').innerHTML = `Inside the ${r10(d.dom)} km² check area the map marks about <b>${r10(M)} km²</b> as flooded, and ${d.n} confirms about ${r10(Hh)} km² of it: <b>${Math.round(P * 100)}%</b> of the map is right. ${d.n} saw about <b>${r10(T)} km²</b> of new water there, and the map finds <b>${Math.round(R * 100)}%</b> of it.`;
+    drawPR();
+  };
+  sl.addEventListener('input', () => { k = +sl.value; upd(); });
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ref = b.dataset.r; press(seg, b); upd(); });
+  prs.addEventListener('click', e => { const c = e.target.closest('circle[data-i]'); if (c) { k = +c.dataset.i; sl.value = k; upd(); } });
+  prs.addEventListener('pointermove', e => { const c = e.target.closest('circle[data-i]'); if (!c) { tip.style.opacity = 0; return; } const q = D[ref].v[+c.dataset.i]; tip.innerHTML = `<b>${TH[+c.dataset.i]}</b><br>precision ${q[0].toFixed(2)} · recall ${q[1].toFixed(2)} · F1 ${q[2].toFixed(2)}`; tip.style.opacity = 1; tip.style.left = Math.min(prs.clientWidth - tip.offsetWidth - 4, +c.getAttribute('cx') + 12) + 'px'; tip.style.top = Math.max(4, +c.getAttribute('cy') - 52) + 'px'; });
+  prs.addEventListener('pointerleave', () => { tip.style.opacity = 0; });
+  upd();
+});
+
+run('districts', () => {
+  const D = [['Purba Medinipur', 1095.48, 268122], ['South 24 Parganas', 337.37, 54834], ['North 24 Parganas', 318.27, 62962], ['Paschim Medinipur', 292.5, 34392], ['Haora', 127.53, 23406], ['Hugli', 54.87, 4054], ['Nadia', 1.07, 57], ['Kolkata', 0.97, 191]].map(d => ({n: d[0], a: d[1], p: d[2], q: d[1] >= 5 ? d[2] / d[1] : null}));
+  const seg = $('dSeg'); let m = 0;
+  const val = d => [d.a, d.p, d.q][m];
+  const lab = d => [fmt(d.a) + ' km²', fmt(d.p), d.q === null ? '–' : fmt(d.q) + ' /km²'][m];
+  const draw = () => {
+    const s = [...D].sort((x, y) => (val(y) ?? -1) - (val(x) ?? -1)), mx = Math.max(...D.map(d => val(d) ?? 0));
+    $('dist').innerHTML = s.map(d => `<div class="drow"><span>${d.n}</span><span><span class="bar" style="display:block;width:${val(d) === null ? 0 : Math.max(.6, val(d) / mx * 100)}%;background:${m === 1 ? 'var(--paddy)' : m === 2 ? 'var(--heat)' : 'var(--sea)'}"></span></span><span class="v num">${lab(d)}</span></div>`).join('');
+  };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; m = +b.dataset.m; press(seg, b); draw(); });
+  draw();
+});
+
+run('rule', () => {
+  const EX = [['Hot coastal day', 'coast', 38.5, 33.5, true], ['Same day inland', 'plains', 38.5, 33.5, true], ['45 °C plains day', 'plains', 45.6, 41.5, true], ['Severe', 'plains', 44, 37, true]];
+  const ex = $('ruleEx'), loc = $('locSeg'), iT = $('rT'), iN = $('rN'), iY = $('rY');
+  ex.innerHTML = EX.map((e, i) => `<button data-i="${i}">${e[0]}</button>`).join('');
+  let L = 'coast';
+  const upd = () => {
+    const t = +iT.value, n = +iN.value, d = t - n, thr = L === 'coast' ? 37 : 40, base = t >= thr;
+    const hwD = base && d >= 4.5 && d <= 6.4, sD = base && d > 6.4, hwA = t >= 45 && t < 47, sA = t >= 47, sev = sD || sA, any = sev || hwD || hwA, decl = any && iY.checked;
+    $('rTv').textContent = t.toFixed(1) + ' °C'; $('rNv').textContent = n.toFixed(1) + ' °C';
+    for (const b of loc.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.l === L));
+    const [word, col, why] = decl ? (sev ? ['Severe heatwave', 'var(--heat)', 'Both days qualify and the heat is extreme.'] : ['Heatwave', 'var(--heat)', 'Both days qualify.']) : any ? ['Not declared yet', 'var(--ink)', 'Today qualifies, but IMD needs two days in a row.'] : ['Not a heatwave', 'var(--mute)', !base && t < 45 ? `Below the ${thr} °C starting line for ${L === 'coast' ? 'a coastal station' : 'the plains'}.` : `Only ${sgn(d)} °C above normal; it needs +4.5 °C.`];
+    const li = (ok, txt) => `<li><span class="${ok ? 'y' : 'n'}">${ok ? '✓' : '✕'}</span><span>${txt}</span></li>`;
+    $('verdict').innerHTML = `<span class="small">Verdict</span><strong style="color:${col}">${word}</strong><p style="margin:8px 0 0">${why}</p><ul class="checks">${li(base, `Reaches the ${thr} °C starting line (${L === 'coast' ? 'coastal station' : 'plains'})`)}${li(d >= 4.5, `At least 4.5 °C above normal: now <b class="num">${sgn(d)} °C</b>`)}${li(base && d > 6.4, 'More than 6.4 °C above normal makes it severe')}${li(t >= 45, '45 °C or more counts on its own; 47 °C or more is severe')}${li(iY.checked, 'Held on two days in a row')}</ul>`;
+    const hit = EX.findIndex(e => e[1] === L && Math.abs(e[2] - t) < .05 && Math.abs(e[3] - n) < .05 && e[4] === iY.checked);
+    for (const b of ex.querySelectorAll('button')) b.setAttribute('aria-pressed', String(+b.dataset.i === hit));
+  };
+  ex.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const x = EX[+b.dataset.i]; L = x[1]; iT.value = x[2]; iN.value = x[3]; iY.checked = x[4]; upd(); });
+  loc.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; L = b.dataset.l; upd(); });
+  for (const i of [iT, iN, iY]) i.addEventListener('input', upd);
+  upd();
+});
+
+run('season', () => {
+  const S = [{n: 'IMD gridded', d: IMD, c: 'var(--ink)', w: 2.6, on: true}, {n: 'ERA5-Land raw', d: RAW, c: 'var(--s2)', w: 2.2, on: true}, {n: 'ERA5-Land calibrated', d: CAL, c: 'var(--s1)', w: 2.2, on: true, dash: '6 4'}];
+  const EP = [['Whole season', 0, 90], ['Late April', 14, 37], ['End of May', 50, 63], ['Mid-June', 63, 83]];
+  let a = 0, b = 90, cmp = 'raw', G = null;
+  const pct = v => v / 67 * 100;
+  const ts = $('ts'), df = $('df'), tip = $('tsTip'), box = $('tsBox');
+  const VM = Math.max(...RAW.map((v, i) => Math.abs(v - IMD[i])), ...CAL.map((v, i) => Math.abs(v - IMD[i])));
+  $('epSeg').innerHTML = EP.map((e, i) => `<button data-i="${i}" aria-pressed="${i === 0}">${e[0]}</button>`).join('');
+  $('serLg').innerHTML = S.map((s, i) => `<button data-i="${i}" aria-pressed="true"><i style="border-color:${s.c};${s.dash ? 'border-top-style:dashed' : ''}"></i>${s.n}</button>`).join('');
+  const geo = W => { const m = {l: 46, r: 14, t: 14, b: 32}; const pw = W - m.l - m.r; return {m, pw, x: i => m.l + (i - a) / (b - a) * pw}; };
+  const ticks = W => { const n = W < 520 ? 3 : 6, st = Math.max(1, Math.ceil((b - a) / n)); const out = []; for (let i = a; i <= b; i += st) out.push(i); return out; };
+  const drawTs = () => {
+    const W = ts.clientWidth, H = ts.clientHeight; if (!W) return;
+    G = geo(W); const {m, x} = G, ph = H - m.t - m.b, y = v => m.t + ph - v / 40 * ph;
+    let h = '';
+    for (const gv of [0, 10, 20, 30, 40]) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(gv)}" y2="${y(gv)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(gv) + 4}" text-anchor="end" font-size="13" fill="var(--mute)">${gv}%</text>`;
+    for (const t of ticks(W)) h += `<text x="${x(t)}" y="${H - 9}" text-anchor="${t === a ? 'start' : x(t) > W - 44 ? 'end' : 'middle'}" font-size="13" fill="var(--mute)">${dstr(t)}</text>`;
+    for (const s of S) { if (!s.on) continue; let d = ''; for (let i = a; i <= b; i++) d += (i === a ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(pct(s.d[i])).toFixed(1); h += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linejoin="round" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''}/>`; }
+    h += `<line id="xh" y1="${m.t}" y2="${m.t + ph}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/>`;
+    ts.innerHTML = h;
+  };
+  const drawDf = () => {
+    const W = df.clientWidth, H = df.clientHeight; if (!W) return;
+    const {m, x} = geo(W), mid = H / 2, hh = mid - 22, bw = Math.max(1.5, (W - m.l - m.r) / (b - a + 1) * .7), sel = cmp === 'raw' ? RAW : CAL, col = cmp === 'raw' ? 'var(--s2)' : 'var(--s1)';
+    let h = `<line x1="${m.l}" x2="${W - m.r}" y1="${mid}" y2="${mid}" stroke="var(--mute)"/><text x="${m.l}" y="14" font-size="13" fill="var(--mute)">ERA5-Land flags more cells</text><text x="${m.l}" y="${H - 4}" font-size="13" fill="var(--mute)">ERA5-Land flags fewer</text><text x="${m.l - 8}" y="${mid - hh + 4}" text-anchor="end" font-size="13" fill="var(--mute)">+${VM}</text><text x="${m.l - 8}" y="${mid + hh + 4}" text-anchor="end" font-size="13" fill="var(--mute)">−${VM}</text>`;
+    for (let i = a; i <= b; i++) { const v = sel[i] - IMD[i]; if (!v) continue; const hgt = Math.abs(v) / VM * hh; h += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(v > 0 ? mid - hgt : mid).toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" fill="${col}" opacity="${v > 0 ? 1 : .55}"/>`; }
+    df.innerHTML = h;
+  };
+  const stats = () => {
+    $('epStats').innerHTML = S.map(s => { let sum = 0, pk = -1, pi = a; for (let i = a; i <= b; i++) { sum += s.d[i]; if (s.d[i] > pk) { pk = s.d[i]; pi = i; } } return `<tr><td><span style="display:inline-block;width:18px;border-top:3px ${s.dash ? 'dashed' : 'solid'} ${s.c};vertical-align:middle;margin-right:8px"></span>${s.n}</td><td class="r">${sum}</td><td class="r">${Math.round(pct(pk))}%</td><td class="r">${pk > 0 ? dstr(pi) : '–'}</td></tr>`; }).join('');
+  };
+  const all = () => { drawTs(); drawDf(); stats(); };
+  const roTs = new ResizeObserver(drawTs); roTs.observe(ts);
+  const roDf = new ResizeObserver(drawDf); roDf.observe(df);
+  $('epSeg').addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; [, a, b] = EP[+bt.dataset.i]; press($('epSeg'), bt); all(); });
+  $('serLg').addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; const s = S[+bt.dataset.i]; s.on = !s.on; bt.setAttribute('aria-pressed', String(s.on)); drawTs(); });
+  $('cmpSeg').addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; cmp = bt.dataset.c; press($('cmpSeg'), bt); drawDf(); });
+  const move = e => {
+    if (!G) return; const bb = ts.getBoundingClientRect(), px = e.clientX - bb.left;
+    const i = Math.max(a, Math.min(b, Math.round(a + (px - G.m.l) / G.pw * (b - a)))); const xh = ts.querySelector('#xh'); if (!xh) return;
+    xh.setAttribute('x1', G.x(i)); xh.setAttribute('x2', G.x(i)); xh.setAttribute('opacity', 1);
+    tip.innerHTML = `<b>${dstr(i, {weekday: 'short', day: 'numeric', month: 'long'})}</b><br>` + S.map(s => `${s.n}: <b>${Math.round(pct(s.d[i]))}%</b> (${s.d[i]} cells)`).join('<br>');
+    tip.style.opacity = 1; const tw = tip.offsetWidth; tip.style.left = (G.x(i) + 14 + tw > bb.width ? Math.max(0, G.x(i) - tw - 14) : G.x(i) + 14) + 'px'; tip.style.top = '16px';
+  };
+  box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move);
+  box.addEventListener('pointerleave', () => { tip.style.opacity = 0; const xh = ts.querySelector('#xh'); if (xh) xh.setAttribute('opacity', 0); });
+  stats();
+});
+
+run('scores', () => {
+  const CT = {any: {raw: [159, 101, 148, 5689], cal: [139, 121, 92, 5745]}, sev: {raw: [14, 13, 70, 6000], cal: [11, 16, 12, 6058]}};
+  const sc = ([H, M, F, C]) => { const N = H + M + F + C, E = ((H + M) * (H + F) + (C + M) * (C + F)) / N; return {POD: H / (H + M), FAR: F / (H + F), CSI: H / (H + M + F), BIAS: (H + F) / (H + M), HSS: (H + C - E) / (N - E), E}; };
+  const ROWS = [['POD', 'Probability of detection', 'higher is better'], ['FAR', 'False alarm ratio', 'lower is better'], ['CSI', 'Critical success index', 'higher is better'], ['HSS', 'Heidke skill score', 'higher is better'], ['BIAS', 'Frequency bias', '1 is ideal']];
+  const FX = {
+    POD: ([H, M]) => `hits ÷ (hits + misses) = ${H} ÷ ${H + M}`,
+    FAR: ([H, M, F]) => `false alarms ÷ (hits + false alarms) = ${F} ÷ ${H + F}`,
+    CSI: ([H, M, F]) => `hits ÷ (hits + misses + false alarms) = ${H} ÷ ${H + M + F}`,
+    BIAS: ([H, M, F]) => `(hits + false alarms) ÷ (hits + misses) = ${H + F} ÷ ${H + M}`
+  };
+  let ev = 'any', row = 'FAR';
+  const seg = $('scSeg');
+  const draw = () => {
+    const c = CT[ev], a = sc(c.raw), b = sc(c.cal);
+    const L4 = [['Hits', 'both say heatwave', 'var(--hit)', 0], ['Misses', 'only IMD says heatwave', 'var(--miss)', 1], ['False alarms', 'only ERA5-Land says heatwave', 'var(--fa)', 2], ['Correct quiet days', 'neither says heatwave', 'var(--dry)', 3]];
+    $('ctabs').innerHTML = `<table><thead><tr><th>Cell-days</th><th class="r">Raw</th><th class="r">Calibrated</th></tr></thead><tbody>${L4.map(([n, d, col, j]) => `<tr><td><i class="sq" style="background:${col};margin-left:0"></i><b>${n}</b><br><span class="small">${d}</span></td><td class="r">${fmt(c.raw[j])}</td><td class="r"><b>${fmt(c.cal[j])}</b></td></tr>`).join('')}</tbody></table>`;
+    const mx = Math.max(1, a.BIAS, b.BIAS) * 1.08;
+    $('dumb').innerHTML = `<div class="db" style="cursor:default;font-size:13px;color:var(--mute);font-weight:600"><span>Score</span><span></span><span class="vr">Raw</span><span class="vr">Cal.</span></div>` + ROWS.map(([k, n, hint]) => {
+      const sx = v => (k === 'BIAS' ? v / mx : Math.max(0, v)) * 100, ra = sx(a[k]), ca = sx(b[k]);
+      return `<div class="db${row === k ? ' on' : ''}" data-k="${k}" tabindex="0" role="button" aria-label="${n}"><span><b style="font-weight:600">${n}</b><br><span class="small">${hint}</span></span><span class="tr"><span class="ax"></span>${k === 'BIAS' ? `<span class="one" style="left:${100 / mx}%"></span>` : ''}<span class="ln" style="left:${Math.min(ra, ca)}%;width:${Math.abs(ca - ra)}%"></span><span class="dt" style="left:${ra}%;background:var(--s2)"></span><span class="dt" style="left:${ca}%;background:var(--s1)"></span></span><span class="vr">${a[k].toFixed(2)}</span><span class="vc">${b[k].toFixed(2)}</span></div>`;
+    }).join('');
+    const nm = ROWS.find(r => r[0] === row)[1];
+    const N = c.raw.reduce((x, y) => x + y, 0);
+    $('fx').innerHTML = row === 'HSS' ? `<b>${nm}</b> compares hits and correct negatives with what chance alone would give: about ${fmt(a.E)} of ${fmt(N)} cell-days raw and ${fmt(b.E)} calibrated. Raw <b>${a.HSS.toFixed(2)}</b>, calibrated <b>${b.HSS.toFixed(2)}</b>; 0 means no better than chance and 1 is perfect.`
+      : `<b>${nm}</b> = ${FX[row](c.raw)} = <b>${a[row].toFixed(2)}</b> raw; ${FX[row](c.cal).split(' = ').pop()} = <b>${b[row].toFixed(2)}</b> calibrated.`;
+  };
+  $('dumb').addEventListener('click', e => { const d = e.target.closest('.db[data-k]'); if (d) { row = d.dataset.k; draw(); } });
+  $('dumb').addEventListener('keydown', e => { const d = e.target.closest('.db[data-k]'); if (d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); row = d.dataset.k; draw(); } });
+  seg.addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; ev = bt.dataset.s; press(seg, bt); draw(); });
+  draw();
+});
+
+run('weights', () => {
+  const L = ['−2/−18', '−3/−18', '−3/−20', '−3/−22', '−4/−22', '−5/−22'];
+  const U = [.866, .855, .857, .851, .85, .852], Wt = [.471, .374, .294, .19, .177, .162];
+  const svg = $('wt'), tip = $('wTip'), box = $('wBox'); let G = null;
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+    const m = {l: 46, r: W < 520 ? 90 : 150, t: 16, b: 36}, pw = W - m.l - m.r, ph = H - m.t - m.b, x = i => m.l + i / 5 * pw, y = v => m.t + (1 - v) * ph;
+    G = {x, m, pw};
+    let h = '';
+    for (const t of [0, .25, .5, .75, 1]) h += `<line x1="${m.l}" x2="${m.l + pw}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end" font-size="13" fill="var(--mute)">${t.toFixed(2)}</text>`;
+    L.forEach((l, i) => { if (W < 520 && i % 2) return; h += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="13" fill="var(--mute)">${l}</text>`; });
+    const line = (v, c, dash) => `<polyline points="${v.map((q, i) => x(i) + ',' + y(q)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.6" ${dash ? 'stroke-dasharray="6 5"' : ''}/>` + v.map((q, i) => `<circle cx="${x(i)}" cy="${y(q)}" r="4.5" fill="${c}" stroke="var(--bg)" stroke-width="2"/>`).join('');
+    h += line(U, 'var(--mute)', true) + line(Wt, 'var(--sea)', false);
+    h += `<text x="${x(5) + 10}" y="${y(U[5]) + 4}" font-size="13.5" font-weight="600" fill="var(--mute)">${W < 520 ? 'Points' : 'Counting points'}</text><text x="${x(5) + 10}" y="${y(Wt[5]) + 4}" font-size="13.5" font-weight="700" fill="var(--sea)">${W < 520 ? 'By area' : 'Weighted by area'}</text>`;
+    h += `<line id="wxh" y1="${m.t}" y2="${m.t + ph}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/>`;
+    svg.innerHTML = h;
+  };
+  const roW = new ResizeObserver(draw); roW.observe(svg);
+  box.addEventListener('pointermove', e => { if (!G) return; const bb = svg.getBoundingClientRect(), i = Math.max(0, Math.min(5, Math.round((e.clientX - bb.left - G.m.l) / G.pw * 5))); const xh = svg.querySelector('#wxh'); if (xh) { xh.setAttribute('x1', G.x(i)); xh.setAttribute('x2', G.x(i)); xh.setAttribute('opacity', 1); } tip.innerHTML = `<b>${L[i]} dB</b><br>Counting points: ${U[i].toFixed(2)}<br>Weighted by area: ${Wt[i].toFixed(2)}`; tip.style.opacity = 1; const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(bb.width - tw, G.x(i) + 12)) + 'px'; tip.style.top = '30px'; });
+  box.addEventListener('pointerleave', () => { tip.style.opacity = 0; const xh = svg.querySelector('#wxh'); if (xh) xh.setAttribute('opacity', 0); });
+});
+
+run('copy', () => {
+  for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select the text to copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+  });
+});
 }
 </script>
 </body>
