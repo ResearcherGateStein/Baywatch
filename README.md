@@ -82,4 +82,4 @@ Olofsson, P. et al. (2014). Good practices for estimating area and assessing acc
 
 ## Author
 
-Your Name · IIT Kharagpur · your.email@example.com
+Anshul Gupta · IIT Kharagpur · anshul.guptafcs@example.com
