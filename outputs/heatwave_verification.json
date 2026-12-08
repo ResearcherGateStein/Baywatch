@@ -1,0 +1,82 @@
+{
+  "period": "2024-04-01 to 2024-06-30",
+  "region_bbox": [
+    81,
+    17,
+    90,
+    27
+  ],
+  "grid": "IMD 1.0 degree",
+  "n_cells": 67,
+  "n_coastal_cells": 10,
+  "heatwave_or_severe": {
+    "hits": 159,
+    "misses": 101,
+    "false_alarms": 148,
+    "correct_negatives": 5689,
+    "n": 6097,
+    "POD": 0.6115384615384616,
+    "FAR": 0.4820846905537459,
+    "CSI": 0.3897058823529412,
+    "BIAS": 1.1807692307692308,
+    "HSS": 0.53958516497597,
+    "PSS": 0.5861829707041288
+  },
+  "severe_only": {
+    "hits": 14,
+    "misses": 13,
+    "false_alarms": 70,
+    "correct_negatives": 6000,
+    "n": 6097,
+    "POD": 0.5185185185185185,
+    "FAR": 0.8333333333333334,
+    "CSI": 0.14432989690721648,
+    "BIAS": 3.111111111111111,
+    "HSS": 0.2472066893671948,
+    "PSS": 0.5069863933125877
+  },
+  "tmax_era5land_vs_imd": {
+    "n": 6097,
+    "mean_bias": -0.8946626625820047,
+    "MAE": 1.467418782328289,
+    "RMSE": 1.8622603812665264,
+    "pearson_r": 0.8883483068706767
+  },
+  "calibrated": {
+    "method": "IMD normal + ERA5-Land departure x per-cell spread ratio, fitted on 1991-2020 Apr-Jun",
+    "mean_spread_ratio_imd_over_era5land": 0.8444724689593395,
+    "heatwave_or_severe": {
+      "hits": 139,
+      "misses": 121,
+      "false_alarms": 92,
+      "correct_negatives": 5745,
+      "n": 6097,
+      "POD": 0.5346153846153846,
+      "FAR": 0.39826839826839827,
+      "CSI": 0.39488636363636365,
+      "BIAS": 0.8884615384615384,
+      "HSS": 0.5480571301896953,
+      "PSS": 0.5188538632859345
+    },
+    "severe_only": {
+      "hits": 11,
+      "misses": 16,
+      "false_alarms": 12,
+      "correct_negatives": 6058,
+      "n": 6097,
+      "POD": 0.4074074074074074,
+      "FAR": 0.5217391304347826,
+      "CSI": 0.28205128205128205,
+      "BIAS": 0.8518518518518519,
+      "HSS": 0.4377091512740116,
+      "PSS": 0.40543047165781926
+    },
+    "tmax_vs_imd": {
+      "n": 6097,
+      "mean_bias": 0.0032979444382358787,
+      "MAE": 0.9247245964907048,
+      "RMSE": 1.211231768982168,
+      "pearson_r": 0.9299865704560532
+    }
+  }
+}

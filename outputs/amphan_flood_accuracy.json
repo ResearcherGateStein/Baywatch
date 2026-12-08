@@ -1,0 +1,24 @@
+{
+  "accuracy": 0.879530407430415,
+  "precision_flood": 0.6880000000000001,
+  "recall_flood": 0.5028609932936201,
+  "f1_flood": 0.5810390387028292,
+  "mapped_flood_area_in_domain": 1335.0313683094232,
+  "estimated_reference_flood_area_in_domain": 1826.5516587017737,
+  "domain_area": 10995.1385736806,
+  "matrix": [
+    [
+      453,
+      156
+    ],
+    [
+      47,
+      344
+    ]
+  ],
+  "sample_accuracy": 0.797,
+  "sample_precision": 0.688,
+  "sample_recall": 0.8797953964194374,
+  "sample_f1": 0.7721661054994388,
+  "n_points": 1000
+}

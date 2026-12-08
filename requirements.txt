@@ -1,0 +1,8 @@
+earthengine-api>=1.5
+geemap>=0.35
+imdlib>=0.4
+xarray>=2024.1
+numpy
+pandas
+matplotlib
+pytest
