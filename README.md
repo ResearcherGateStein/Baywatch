@@ -2,6 +2,8 @@
 
 **A Google Earth Engine and Python framework that maps cyclone flooding and detects heatwaves on India's east coast, and measures how often it is right against independent observations.**
 
+**Project website: https://greatestansh.github.io/Baywatch/**
+
 Built and verified on **Cyclone Amphan (May 2020)** and the **April–June 2024 heatwaves** over West Bengal, Odisha and neighbouring East India.
 
 ![Heatwave days, IMD vs ERA5-Land](outputs/heatwave_days_map.png)
@@ -41,7 +43,8 @@ Built and verified on **Cyclone Amphan (May 2020)** and the **April–June 2024 
 ```
 src/baywatch/   config.py (all settings) · flood.py · heat.py · heat_ee.py · era5.py · imd.py · verify.py · ee_init.py
 scripts/        01_check_setup · 02_amphan_flood · 03_heatwave_verification · 04_export_app_assets · 05_flood_sensitivity
-gee_app/app.js  Earth Engine App (flood, heatwave-day and population layers, click inspector)
+app/app.js      Earth Engine App (flood, heatwave-day and population layers, click inspector)
+docs/           project website (GitHub Pages)
 tests/          unit tests for the heatwave rule, calibration and scoring (no Earth Engine needed)
 outputs/        result tables and figures
 ```
@@ -56,7 +59,7 @@ python scripts/01_check_setup.py
 python scripts/03_heatwave_verification.py   # first run downloads ERA5-Land and IMD (10–30 min, cached)
 python scripts/02_amphan_flood.py
 python scripts/05_flood_sensitivity.py       # threshold sensitivity table
-python scripts/04_export_app_assets.py       # then publish gee_app/app.js as an Earth Engine App
+python scripts/04_export_app_assets.py       # then publish app/app.js as an Earth Engine App
 pytest -q
 ```
 
@@ -82,4 +85,4 @@ Olofsson, P. et al. (2014). Good practices for estimating area and assessing acc
 
 ## Author
 
-Anshul Gupta · IIT Kharagpur · anshul.guptafcs@example.com
+Anshul Gupta · IIT Kharagpur · anshul.guptafcs@google.com

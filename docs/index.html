@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BayWatch-EWS</title>
+<meta name="claude:search" content="A project website explaining a Google Earth Engine system that maps cyclone flooding and detects heatwaves on India's Bay of Bengal coast, and measures how accurate it is against satellite and weather-station data. Readers scroll through an illustrated coastline, a pipeline diagram, district flood charts, a heatwave time series with hover readouts and verification tables. Also a research portfolio page, project explainer or case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE work: a research case study shown to professors, calm and exact
+   IDEA a coastal monitoring bulletin: the Bay's sea, its paddy and its heat as the page's colours
+   PICTURE an illustrated coast: radar satellite over flooded paddy, cyclone at sea, heat inland
+   COLOUR white ground, monsoon-sea teal leads, paddy green supports, heat red marks what matters, flood cyan for water
+   TYPE Archivo 800 for titles, Archivo for text
+   LAYOUT title and key figures across the top, the coast scene full width beneath; phone stacks title, scene, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a1c);--ink:light-dark(#0f2224,#e6f0ef);--mute:light-dark(#4b6163,#9fb5b4);--line:light-dark(#d8e3e2,#21393c);--panel:light-dark(#eef5f4,#11272a);--sea:light-dark(#0c6a72,#3aa9ae);--paddy:light-dark(#4b8a2c,#79b853);--heat:light-dark(#d93b25,#ff6b52);--flood:light-dark(#12aecf,#46d2ec);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:20px;letter-spacing:-.01em}
+p{margin:0 0 .9em;max-width:68ch}a{color:var(--sea)}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Archivo,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px 22px;align-items:center;flex-wrap:wrap;padding:10px max(5vw,16px)}
+nav b{font-weight:800;font-size:18px;margin-right:auto;color:var(--sea)}
+nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:8px 0}
+nav a:hover,nav a:focus-visible{color:var(--sea);text-decoration:underline}
+</style>
+<nav><div class="wrap"><b>BayWatch-EWS</b><a href="#how">How it works</a><a href="#flood">Flood</a><a href="#heat">Heat</a><a href="#fair">Validation</a><a href="#next">Roadmap</a><a href="#data">Data</a></div></nav>
+
+<style>
+.hero{padding-bottom:28px}
+.hero h1{font-size:clamp(34px,4.6vw,56px);max-width:22ch}
+.hero .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px 56px;align-items:start;margin-top:22px}
+.sub{font-size:clamp(18px,1.9vw,23px);font-weight:500;color:var(--mute);line-height:1.4;margin:0;max-width:34ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.kpis div{background:var(--bg);padding:16px 18px}
+.kpis strong{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.kpis small{display:block;font-size:14px;color:var(--mute);line-height:1.35;margin-top:4px}
+.k-flood{color:var(--sea)}.k-heat{color:var(--heat)}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:600;text-decoration:none;background:var(--sea);color:#fff}
+.links a+a{background:transparent;color:var(--sea);border:1.5px solid var(--sea)}
+@media(max-width:800px){.hero .split{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1>Flood and heatwave monitoring for the Bay of Bengal coast, checked against the ground</h1>
+  <div class="split">
+  <div>
+    <p class="sub">A Google Earth Engine and Python framework for coastal West Bengal and Odisha, built and verified on Cyclone Amphan (2020) and the 2024 heatwaves.</p>
+    <div class="links" id="links"></div>
+  </div>
+  <div class="kpis">
+    <div><strong class="k-flood num">2,228 km²</strong><small>flooded after Cyclone Amphan, mapped from Sentinel-1 radar</small></div>
+    <div><strong class="k-flood num">~448,000</strong><small>residents living in flooded 100 m cells</small></div>
+    <div><strong class="k-heat num">3 of 3</strong><small>heatwave episodes of 2024 caught by ERA5-Land, checked against IMD</small></div>
+    <div><strong class="k-heat num">0.83 → 0.52</strong><small>false-alarm ratio for severe heatwaves after calibration</small></div>
+  </div>
+  </div>
+</div></header>
+
+<style>
+.scene{position:relative;margin:0;height:clamp(240px,34vw,400px);border-block:1px solid var(--line);overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.beam{animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.cap{padding:10px max(5vw,16px) 0;max-width:1240px;margin:0 auto;font-size:14px;color:var(--mute)}
+:root{--hut:light-dark(#e9dcc3,#6b5f4b);--roof:light-dark(#a0703f,#5d4126);--door:light-dark(#6b4a2b,#2e2216);--pv:light-dark(#2c4f7a,#3f6fa6);--pvs:light-dark(#9ab7d4,#88a9cc);--sat:light-dark(#e9edf0,#c9d2d8);--sats:light-dark(#77878f,#56656d);--sky1:light-dark(#fde9d6,#0d2326);--sky2:light-dark(#e3f1f1,#14333a);--land1:light-dark(#8fbf5a,#2f5a28);--land2:light-dark(#5f9a37,#244a20);--sea1:light-dark(#1b8a93,#0f5157);--sea2:light-dark(#0b5960,#082f33)}
+</style>
+<figure class="scene" role="img" aria-label="Illustration: a radar satellite scans flooded paddy fields on the coast while a cyclone spins over the sea and the sun heats the land inland">
+<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea1)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient>
+<linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--flood);stop-opacity:.05"/><stop offset="1" style="stop-color:var(--flood);stop-opacity:.4"/></linearGradient>
+<g id="palm"><path d="M0 0 q4 -30 2 -58" stroke="#5b4a33" stroke-width="5" fill="none"/><path d="M2 -58 q-26 -8 -40 6 q20 -2 40 -6 q-10 -22 -32 -24 q18 10 32 24 q14 -20 36 -16 q-22 4 -36 16 q30 -4 40 12 q-20 -10 -40 -12z" fill="var(--paddy)"/></g>
+<g id="hut"><rect x="-14" y="-16" width="28" height="16" fill="var(--hut)"/><path d="M-19 -15 L0 -32 L19 -15z" fill="var(--roof)"/><rect x="-4" y="-10" width="8" height="10" fill="var(--door)"/></g>
+</defs>
+<rect width="1200" height="420" fill="url(#sky)"/>
+<g opacity=".9"><circle cx="150" cy="92" r="70" fill="var(--heat)" opacity=".12"/><circle cx="150" cy="92" r="48" fill="var(--heat)" opacity=".22"/><circle cx="150" cy="92" r="32" fill="var(--heat)"/></g>
+<g fill="none" stroke="var(--heat)" stroke-width="2" opacity=".35"><path d="M60 196 q20 -8 40 0 t40 0 t40 0 t40 0"/><path d="M110 214 q20 -8 40 0 t40 0 t40 0"/><path d="M40 232 q20 -8 40 0 t40 0 t40 0 t40 0"/></g>
+<g transform="translate(990 110)"><g class="spin">
+<circle r="96" fill="#ffffff" opacity=".18"/>
+<g fill="none" stroke="#ffffff" stroke-linecap="round" opacity=".85"><path id="arm" d="M0 -10 C 40 -20 80 10 86 60" stroke-width="18"/><use href="#arm" transform="rotate(90)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(270)"/></g>
+<g fill="none" stroke="#cfe3e4" stroke-linecap="round" opacity=".7"><path id="arm2" d="M0 -26 C 52 -38 106 4 112 70" stroke-width="7"/><use href="#arm2" transform="rotate(120)"/><use href="#arm2" transform="rotate(240)"/></g>
+<circle r="11" fill="var(--sky2)"/></g></g>
+<path d="M760 420 L760 300 C 800 280 850 270 900 262 C 980 250 1080 246 1200 244 L1200 420z" fill="url(#sea)"/>
+<g stroke="#ffffff" stroke-opacity=".35" stroke-width="2" fill="none"><path d="M860 300 q20 -6 40 0 t40 0"/><path d="M990 330 q20 -6 40 0 t40 0 t40 0"/><path d="M900 370 q20 -6 40 0 t40 0"/></g>
+<path d="M0 420 L0 250 C 200 236 420 240 600 250 C 680 254 740 266 790 296 L760 420z" fill="var(--land2)"/>
+<g id="rows"></g>
+<g id="flood"></g>
+<use href="#hut" x="300" y="262"/><use href="#hut" x="338" y="266"/><use href="#hut" x="250" y="270"/>
+<use href="#palm" x="210" y="266"/><use href="#palm" x="380" y="268" transform="scale(1)"/><use href="#palm" x="720" y="290"/>
+<g transform="translate(560 64)">
+<path class="beam" d="M0 8 L120 250 L250 250 Z" fill="url(#bm)"/>
+<rect x="-46" y="-6" width="34" height="14" fill="var(--pv)" stroke="var(--pvs)"/><rect x="12" y="-6" width="34" height="14" fill="var(--pv)" stroke="var(--pvs)"/>
+<rect x="-12" y="-10" width="24" height="22" rx="3" fill="var(--sat)" stroke="var(--sats)"/>
+<rect x="-10" y="12" width="20" height="5" fill="var(--sats)"/>
+</g>
+</svg></figure>
+<p class="cap">Sentinel-1 radar sees new flood water as ground that turned dark; heat inland is tracked with ERA5-Land and checked against India Meteorological Department (IMD) observations.</p>
+
+<style>
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:32px;position:relative}
+.route::before{content:"";position:absolute;left:4%;right:4%;top:15px;height:4px;background:var(--sea);border-radius:2px}
+.st{position:relative;padding-top:42px}
+.st::before{content:"";position:absolute;top:4px;left:0;width:26px;height:26px;border-radius:50%;background:var(--bg);border:5px solid var(--sea)}
+.st.later::before{border-style:dashed;border-color:var(--mute)}
+.st h3{margin-bottom:6px}.st p{font-size:15px;color:var(--mute);margin:0}
+.st em{display:inline-block;font-style:normal;font-size:13px;font-weight:600;color:var(--heat);margin-bottom:4px}
+@media(max-width:760px){.route{grid-template-columns:minmax(0,1fr);gap:22px}.route::before{left:11px;right:auto;top:8px;bottom:8px;width:4px;height:auto}.st{padding:0 0 0 46px}.st::before{top:2px}}
+</style>
+<section class="band" id="how" style="background:var(--panel)"><div class="wrap">
+<h2>Five steps from raw satellite data to a checked warning</h2>
+<p class="lead" style="margin-top:14px">Most student hazard maps stop at a picture. This one spends as much effort on step four, measuring how often the picture is right, as on making it.</p>
+<div class="route">
+<div class="st"><h3>Collect</h3><p>Radar, optical, reanalysis and ground data pulled inside Google Earth Engine; only small tables leave the cloud.</p></div>
+<div class="st"><h3>Detect</h3><p>Flood water by radar change detection; heatwaves by the IMD's official rule applied day by day.</p></div>
+<div class="st later"><em>Next phase</em><h3>Forecast</h3><p>Chance of each hazard 1 to 15 days ahead from ensemble weather forecasts.</p></div>
+<div class="st"><h3>Verify</h3><p>Scores against independent references: Sentinel-2 water and IMD gridded temperatures.</p></div>
+<div class="st"><h3>Show</h3><p>A public Earth Engine app with flood, heat and population layers and a click inspector.</p></div>
+</div></div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px 56px;margin-top:28px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 8px;max-width:520px}
+.tiles figure{margin:0}.tiles svg{width:100%;aspect-ratio:1;display:block;border-radius:4px}
+.tiles figcaption{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.3}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:10.5em minmax(0,1fr) 5.2em 6em;gap:10px;align-items:center;font-size:15px}
+.row .bar{height:14px;border-radius:0 4px 4px 0;background:var(--sea)}
+.row .v{text-align:right}.row .p{text-align:right;color:var(--mute)}
+.rowhead{font-size:13px;color:var(--mute);font-weight:600}
+@media(max-width:520px){.row{grid-template-columns:7.5em minmax(0,1fr) 4.6em;font-size:14px}.row .p{display:none}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pick td{background:color-mix(in srgb,var(--flood) 14%,transparent);font-weight:600}
+.meter{display:inline-block;width:56px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sea)}
+.note{border-left:4px solid var(--heat);padding:12px 16px;background:var(--panel);border-radius:0 6px 6px 0;margin-top:24px;max-width:none}
+.note p{max-width:none;margin:0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+</style>
+<section class="band" id="flood"><div class="wrap">
+<h2>Cyclone Amphan flooded about 2,230 km² of coastal West Bengal, half of it in Purba Medinipur</h2>
+<div class="two">
+<div>
+<h3>How the radar finds new water</h3>
+<p style="margin-top:8px">Calm water mirrors the radar pulse away from Sentinel-1, so it shows up almost black. The map compares images from 1 to 15 May 2020 with images from 21 to 27 May, after Amphan's landfall on 20 May, and flags ground that darkened by more than 2 dB and ended below −18 dB in the VH channel.</p>
+<p>Before and after images are always taken from the same orbit direction, so the viewing geometry matches. Rivers and ponds that hold water at least ten months a year, slopes above 5° and specks smaller than eight connected pixels are removed.</p>
+<div class="tiles" id="tiles"></div>
+</div>
+<div>
+<h3>Flooded area and residents by district</h3>
+<p style="margin-top:8px;color:var(--mute);font-size:15px">Residents counted with WorldPop 2020 (R2025A), which places people only in settlements, so flooded fields add almost no one.</p>
+<div class="rows" id="districts"></div>
+</div>
+</div>
+
+<h3 style="margin-top:48px">Stricter thresholds make cleaner maps that miss more of the flood</h3>
+<p style="margin-top:8px">Each setting was scored against new water seen by cloud-free Sentinel-2 images (MNDWI index, 21 to 31 May) on 600 stratified points, with every score weighted by the area each map class covers. The best balance, −2 / −18 dB, was then re-checked on 1,000 fresh points it had never been tuned on.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Radar thresholds</th><th class="r">Mapped flood</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">F1</th></tr></thead><tbody id="thr"></tbody></table></div>
+<p style="font-size:14px;color:var(--mute);margin-top:10px">Fresh-point checks of the chosen map: precision 0.69 in both draws, recall 0.42 and 0.50, F1 0.52 and 0.58. Recall is reported as a range because it moves with the random draw.</p>
+
+<h3 style="margin-top:40px">Where the map goes wrong, and why</h3>
+<div class="scroll"><table class="stack" style="margin-top:12px"><thead><tr><th>Zone</th><th class="r">Flagged flood confirmed</th><th class="r">"Dry" points that were water</th><th>Reading</th></tr></thead><tbody>
+<tr><td>Southern Purba Medinipur coast</td><td class="r">90%</td><td class="r">28%</td><td>What it flags is right, but it misses much of the water: likely shallow flooding in rice fields, which bounces radar back brightly instead of looking dark.</td></tr>
+<tr><td>Northern Medinipur</td><td class="r">51%</td><td class="r">12%</td><td>Mixed errors on both sides.</td></tr>
+<tr><td>Haora, Hugli and Kolkata belt</td><td class="r">75%</td><td class="r">6%</td><td>The most balanced zone.</td></tr>
+<tr><td>North and South 24 Parganas, Sundarbans</td><td class="r">42%</td><td class="r">2%</td><td>Many false alarms; a working hypothesis is fish ponds and wetlands missing from the permanent-water mask. Mangrove flooding is largely invisible to this method.</td></tr>
+</tbody></table></div>
+<div class="note"><p><b>The reference is as uncertain as the map.</b> Two standard optical water indices disagree about fivefold on how much new water there was in the same 11,000 km² check area: about 1,900 to 2,200 km² by MNDWI against 350 to 420 km² by NDWI. By the MNDWI estimate the radar map captures roughly 60 to 75% of the true flooded area.</p></div>
+</div></section>
+
+<style>
+.rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 30px}
+.rule div{border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.rule strong{display:block;font-size:22px;font-weight:800;color:var(--heat)}
+.rule span{font-size:14px;color:var(--mute);line-height:1.4;display:block;margin-top:4px}
+@media(max-width:700px){.rule{grid-template-columns:minmax(0,1fr)}}
+.legend{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px;margin:12px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:22px;height:0;border-top:3px solid}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 4px 14px rgb(0 0 0/.12);opacity:0;transition:opacity .12s;white-space:nowrap;z-index:2}
+.mapfig{margin:28px 0 0}.mapfig img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff}
+.mapfig figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+</style>
+<section class="band" id="heat" style="background:var(--panel)"><div class="wrap">
+<h2>ERA5-Land caught all three 2024 heatwaves, and calibration cut its false alarms for severe heat</h2>
+<p class="lead" style="margin-top:14px">The India Meteorological Department declares a heatwave from temperature and its departure from normal. The same rule was applied, day by day, to ERA5-Land reanalysis and to IMD's own gridded observations on matching 1° cells across East India (17–27°N, 81–90°E), April to June 2024.</p>
+<div class="rule">
+<div><strong>40 °C plains · 37 °C coast</strong><span>Daily maximum must first reach this, depending on whether the cell touches the sea.</span></div>
+<div><strong>+4.5 °C · +6.4 °C</strong><span>Departure from the 1991–2020 normal for a heatwave, and above which it is severe. 45 °C or more counts on its own.</span></div>
+<div><strong>2 days running</strong><span>A single hot day is not a heatwave; the condition must hold on consecutive days.</span></div>
+</div>
+<h3>Share of the region under heatwave each day, April to June 2024</h3>
+<div class="legend"><span><i style="border-color:var(--ink)"></i>IMD gridded (reference)</span><span><i style="border-color:var(--s2)"></i>ERA5-Land, raw</span><span><i style="border-color:var(--s1);border-top-style:dashed"></i>ERA5-Land, calibrated</span></div>
+<div class="fig" id="tsfig"><svg id="ts" aria-label="Line chart of the percentage of 67 grid cells in heatwave each day"></svg><div class="tip" id="tip"></div></div>
+
+<div class="two" style="margin-top:36px">
+<div>
+<h3>What calibration fixed</h3>
+<p style="margin-top:8px">ERA5-Land runs about 0.9 °C cooler than IMD on average, yet its day-to-day swings are about 19% larger, which pushed too many days past the severe line. The calibration swaps in IMD's normal for each cell and shrinks the swings to IMD's size. It is fitted on 1991–2020 only, so 2024 remains a fair out-of-sample test.</p>
+<p>Overall skill stays the same while severe-heatwave warnings become far more trustworthy. What remains is timing and placement: a heatwave that starts a day early or sits one cell over cannot be fixed by adjusting temperatures.</p>
+</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Score (6,097 cell-days)</th><th class="r">Raw</th><th class="r">Calibrated</th></tr></thead><tbody id="cal"></tbody></table></div>
+</div>
+<figure class="mapfig"><img src="heatwave-days-map.png" alt="Three maps of heatwave days per 1 degree cell in April to June 2024: IMD, ERA5-Land, and their difference" loading="lazy" width="2250" height="720"><figcaption>Heatwave days per cell, raw ERA5-Land against IMD. The extra days cluster over interior western West Bengal and Jharkhand.</figcaption></figure>
+</div></section>
+
+<style>
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:28px}
+.grid4 h3{margin-bottom:6px;color:var(--sea)}
+@media(max-width:700px){.grid4{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="fair"><div class="wrap">
+<h2>Four rules that keep the scores honest</h2>
+<div class="grid4">
+<div><h3>Tune on one set, report on another</h3><p>Flood thresholds were chosen on one draw of check points and scored on fresh ones; the heat calibration was fitted on 1991–2020 and judged on 2024.</p></div>
+<div><h3>Weight by area</h3><p>Check points were drawn equally from flooded and dry map classes, but dry land is far larger. Area weighting (Olofsson et al., 2014) stops the dry class from inflating recall, which unweighted counts put near 0.85.</p></div>
+<div><h3>Score only what the method claims</h3><p>Water already present before the cyclone was excluded from the reference, because radar change detection only looks for new water.</p></div>
+<div><h3>Report the reference's own doubt</h3><p>When two reasonable references disagree fivefold, that disagreement is a result in itself and is reported beside the scores.</p></div>
+</div></div></section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px;margin-top:24px}
+.cols ul{margin:0;padding-left:1.1em}.cols li{margin-bottom:10px;max-width:62ch}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="next" style="background:var(--panel)"><div class="wrap">
+<h2>Limits today, and what comes next</h2>
+<div class="cols">
+<div><h3>Known limits</h3><ul style="margin-top:12px">
+<li>The IMD heatwave rule is defined for weather stations; applying it to 1° grid cells is an approximation, and IMD's two-station requirement is not used.</li>
+<li>The rule ignores humidity, which matters most on this humid coast.</li>
+<li>Radar change detection misses flooding under crops, mangroves and buildings.</li>
+<li>Sentinel-2 references come from days after the radar images, when some water had drained.</li>
+<li>Residents in flooded cells understate people affected, since neighbouring villages are not counted.</li>
+</ul></div>
+<div><h3>Next phase</h3><ul style="margin-top:12px">
+<li>1 to 15 day probabilities of heavy rain and heatwave from the open ECMWF AIFS ensemble, and Google WeatherNext where access is granted, scored with the Brier skill score and reliability diagrams.</li>
+<li>A humid-heat index from ERA5-Land dew point, to find coastal days the dry-heat rule misses.</li>
+<li>Flood susceptibility with Random Forest and XGBoost, checked by spatially blocked cross-validation.</li>
+<li>An aquaculture mask for the 24 Parganas, drought indices (SPI, VHI, soil moisture) and cyclone exposure from IBTrACS tracks.</li>
+</ul></div>
+</div></div></section>
+
+<style>
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:10px 28px;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:var(--mute)}
+code{font-size:.9em;overflow-wrap:anywhere}
+</style>
+<section class="band" id="data"><div class="wrap">
+<h2>Data and tools</h2>
+<div class="scroll" style="margin-top:20px"><table class="stack"><thead><tr><th>Dataset</th><th>Earth Engine ID or source</th><th>Used for</th></tr></thead><tbody>
+<tr><td>Sentinel-1 radar</td><td><code>COPERNICUS/S1_GRD</code></td><td>Flood detection (VH backscatter)</td></tr>
+<tr><td>Sentinel-2 optical</td><td><code>COPERNICUS/S2_SR_HARMONIZED</code>, <code>GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED</code></td><td>Independent water reference</td></tr>
+<tr><td>JRC Global Surface Water</td><td><code>JRC/GSW1_4/GlobalSurfaceWater</code></td><td>Permanent-water mask</td></tr>
+<tr><td>Copernicus DEM</td><td><code>COPERNICUS/DEM/GLO30</code></td><td>Slope mask</td></tr>
+<tr><td>WorldPop R2025A</td><td><code>WorldPop/GP/100m/R2025A/v1/pop</code></td><td>Residents in flooded cells</td></tr>
+<tr><td>FAO GAUL 2025</td><td><code>FAO/GAUL/2025/level2</code></td><td>District boundaries</td></tr>
+<tr><td>ERA5-Land daily</td><td><code>ECMWF/ERA5_LAND/DAILY_AGGR</code></td><td>Daily maximum temperature</td></tr>
+<tr><td>IMD gridded temperature</td><td>1° daily Tmax via the imdlib Python package</td><td>Heatwave ground truth</td></tr>
+</tbody></table></div>
+<p style="margin-top:18px;font-size:15px;color:var(--mute)">Built with the Earth Engine Python API, xarray, pandas and geemap, with unit tests for the heatwave rule and the scoring code.</p>
+</div></section>
+<footer class="band" style="padding-block:24px"><div class="wrap"><span id="byline">Anshul Gupta · student research project, IIT Kharagpur</span><span>Satellite data: Copernicus (ESA), ECMWF, JRC, WorldPop, FAO; ground truth: India Meteorological Department.</span></div></footer>
+
+<script>
+{
+/* Fill these in to show buttons in the header and your name in the footer */
+const APP_URL = '';   /* e.g. https://kgp-d-517015.projects.earthengine.app/view/baywatch */
+const CODE_URL = 'https://github.com/greatestansh/Baywatch';
+const AUTHOR = 'Anshul Gupta';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = document.getElementById('links');
+L.innerHTML = [APP_URL && `<a href="${esc(APP_URL)}">Open the live map</a>`, CODE_URL && `<a href="${esc(CODE_URL)}">Read the code</a>`].filter(Boolean).join('');
+if (!L.innerHTML) L.remove();
+if (AUTHOR) document.getElementById('byline').textContent = AUTHOR + ' · student research project, IIT Kharagpur';
+
+/* paddy rows and flood patches in the scene */
+const rows = document.getElementById('rows'), fl = document.getElementById('flood');
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+let r = '';
+for (let i = 0; i < 9; i++) { const y = 262 + i * 18, h = 9 + i * 1.2; r += `<path d="M0 ${y} L${700 + i * 9} ${y + 4} L${700 + i * 9} ${y + h} L0 ${y + h - 4}z" fill="var(${i % 2 ? '--land1' : '--land2'})" opacity="${.75 + i * .025}"/>`; }
+rows.innerHTML = r;
+let f = '';
+for (let i = 0; i < 14; i++) { const x = 470 + rnd() * 280, y = 284 + rnd() * 110, w = 40 + rnd() * 70, h = 7 + rnd() * 8; f += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${w.toFixed(0)}" ry="${h.toFixed(0)}" fill="var(--flood)" opacity=".85"/><path d="M${(x - w * .5).toFixed(0)} ${(y - 1).toFixed(0)} h${(w * .45).toFixed(0)}" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`; }
+fl.innerHTML = f;
+
+/* radar before / after tiles */
+const N = 10, cells = [];
+for (let i = 0; i < N * N; i++) { const x = i % N, y = Math.floor(i / N); cells.push({x, y, b: 55 + rnd() * 40, flood: (x - 6) ** 2 + (y - 6) ** 2 < 9 + rnd() * 6}); }
+const tile = (fn, cap) => `<figure><svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges">${cells.map(c => `<rect x="${c.x}" y="${c.y}" width="1" height="1" fill="${fn(c)}"/>`).join('')}</svg><figcaption>${cap}</figcaption></figure>`;
+const grey = v => `rgb(${v},${v},${v + 4})`;
+document.getElementById('tiles').innerHTML =
+  tile(c => grey(Math.round(c.b * 1.6)), 'Before: land returns a speckled grey') +
+  tile(c => c.flood ? grey(Math.round(18 + c.b * .2)) : grey(Math.round(c.b * 1.6)), 'After: flooded ground turns near-black') +
+  tile(c => c.flood ? 'var(--flood)' : 'var(--line)', 'Change map: new water flagged');
+
+/* districts */
+const D = [['Purba Medinipur',1095.48,268122],['South 24 Parganas',337.37,54834],['North 24 Parganas',318.27,62962],['Paschim Medinipur',292.5,34392],['Haora',127.53,23406],['Hugli',54.87,4054],['Nadia',1.07,57],['Kolkata',0.97,191]];
+const mx = D[0][1];
+document.getElementById('districts').innerHTML = `<div class="row rowhead"><span>District</span><span></span><span class="v">km²</span><span class="p">Residents</span></div>` +
+  D.map(d => `<div class="row"><span>${d[0]}</span><span><span class="bar" style="display:block;width:${Math.max(d[1] / mx * 100, .6)}%"></span></span><span class="v num">${d[1].toLocaleString('en-US', {maximumFractionDigits: 0})}</span><span class="p num">${d[2].toLocaleString('en-US')}</span></div>`).join('');
+
+/* threshold trade-off */
+const T = [['−2 / −18 dB',2228,.667,.471,.552,1],['−3 / −18 dB',1658,.747,.374,.498],['−3 / −20 dB',1204,.857,.294,.437],['−3 / −22 dB',756,.913,.19,.315],['−4 / −22 dB',674,.91,.177,.296],['−5 / −22 dB',597,.923,.162,.276]];
+const m = v => `<span class="num">${v.toFixed(2)}</span><span class="meter"><i style="width:${v * 100}%"></i></span>`;
+document.getElementById('thr').innerHTML = T.map(t => `<tr class="${t[5] ? 'pick' : ''}"><td>${t[0]}${t[5] ? ' (chosen)' : ''}</td><td class="r">${t[1].toLocaleString('en-US')} km²</td><td class="r">${m(t[2])}</td><td class="r">${m(t[3])}</td><td class="r">${t[4].toFixed(2)}</td></tr>`).join('');
+
+/* calibration table */
+const C = [['Probability of detection','0.61','0.53'],['False alarm ratio','0.48','0.40'],['Critical success index','0.39','0.39'],['Heidke skill score','0.54','0.55'],['Frequency bias (1 is ideal)','1.18','0.89'],['Severe: false alarm ratio','0.83','0.52'],['Severe: frequency bias','3.11','0.85'],['Severe: critical success index','0.14','0.28'],['Tmax mean bias','−0.89 °C','0.00 °C'],['Tmax RMSE','1.86 °C','1.21 °C'],['Tmax correlation','0.89','0.93']];
+document.getElementById('cal').innerHTML = C.map(c => `<tr><td>${c[0]}</td><td class="r">${c[1]}</td><td class="r"><b>${c[2]}</b></td></tr>`).join('');
+
+/* heatwave time series: cells (of 67) in heatwave per day, 1 Apr to 30 Jun 2024 */
+const IMD = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,3,5,8,4,7,7,17,16,10,4,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,12,12,10,4,0,0,0,0,0,0,0,2,3,6,10,11,13,19,19,12,18,15,6,0,0,0,0,0,0,0,0,0,0,0];
+const RAW = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,4,4,1,1,1,2,5,8,11,13,14,12,3,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,16,10,2,0,0,0,0,0,0,1,5,11,11,11,14,26,24,21,15,16,15,9,0,0,0,0,0,0,0,0,0,0,0];
+const CAL = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,1,1,1,1,0,3,3,9,10,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,12,3,2,0,0,0,0,0,0,0,0,5,6,7,11,22,24,23,19,20,18,8,0,0,0,0,0,0,0,0,0,0,0];
+const S = [{n:'IMD', d:IMD, c:'var(--ink)', w:2.5}, {n:'ERA5-Land raw', d:RAW, c:'var(--s2)', w:2}, {n:'ERA5-Land calibrated', d:CAL, c:'var(--s1)', w:2, dash:'6 4'}];
+const pct = v => v / 67 * 100;
+const day = i => new Date(2024, 3, 1 + i);
+const fmt = (dt, o) => dt.toLocaleDateString('en-GB', o);
+const svg = document.getElementById('ts'), fig = document.getElementById('tsfig'), tip = document.getElementById('tip');
+let geo = null;
+const draw = () => {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const m = {l: 44, r: 14, t: 14, b: 34}, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const x = i => m.l + i / 90 * pw, y = v => m.t + ph - v / 40 * ph;
+  geo = {x, y, m, pw, ph};
+  let s = '';
+  for (const g of [0, 10, 20, 30, 40]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(g) + 4}" text-anchor="end" font-size="13" fill="var(--mute)">${g}%</text>`;
+  const ticks = W < 520 ? [0, 30, 61] : [0, 14, 30, 44, 61, 75];
+  for (const t of ticks) s += `<text x="${x(t)}" y="${H - 10}" text-anchor="${t ? 'middle' : 'start'}" font-size="13" fill="var(--mute)">${fmt(day(t), {day: 'numeric', month: 'short'})}</text>`;
+  for (const se of S) s += `<path d="${se.d.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(pct(v)).toFixed(1)).join('')}" fill="none" stroke="${se.c}" stroke-width="${se.w}" stroke-linejoin="round" ${se.dash ? `stroke-dasharray="${se.dash}"` : ''}/>`;
+  s += `<line id="xh" y1="${m.t}" y2="${m.t + ph}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/>`;
+  svg.innerHTML = s;
+};
+const ro = new ResizeObserver(draw); ro.observe(svg);
+const move = e => {
+  if (!geo) return;
+  const b = svg.getBoundingClientRect(), px = (e.touches ? e.touches[0].clientX : e.clientX) - b.left;
+  const i = Math.max(0, Math.min(90, Math.round((px - geo.m.l) / geo.pw * 90)));
+  const xh = svg.querySelector('#xh'); xh.setAttribute('x1', geo.x(i)); xh.setAttribute('x2', geo.x(i)); xh.setAttribute('opacity', 1);
+  tip.innerHTML = `<b>${fmt(day(i), {weekday: 'short', day: 'numeric', month: 'long'})}</b><br>` + S.map(se => `${se.n}: <b>${pct(se.d[i]).toFixed(0)}%</b> (${se.d[i]} cells)`).join('<br>');
+  tip.style.opacity = 1;
+  const tw = tip.offsetWidth, left = geo.x(i) + 12 + tw > b.width ? geo.x(i) - tw - 12 : geo.x(i) + 12;
+  tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '18px';
+};
+const out = () => { tip.style.opacity = 0; const xh = svg.querySelector('#xh'); if (xh) xh.setAttribute('opacity', 0); };
+fig.addEventListener('mousemove', move); fig.addEventListener('touchmove', move, {passive: true});
+fig.addEventListener('mouseleave', out); fig.addEventListener('touchend', out);
+}
+</script>
+</body>
+</html>

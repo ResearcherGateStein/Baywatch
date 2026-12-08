@@ -1,9 +1,16 @@
+# secrets
 .env
 *.json.key
 service-account*.json
+
+# caches and environments
 data/era5/
 data/imd/
 __pycache__/
+.pytest_cache/
 .ipynb_checkpoints/
 .venv/
 venv/
+
+# interactive map: its tile links expire, so keep a screenshot instead
+outputs/*.html
